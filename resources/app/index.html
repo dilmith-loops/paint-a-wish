@@ -230,9 +230,6 @@
   .legend i{width:12px;height:14px;border-radius:2px;display:inline-block}
   .counter{text-align:center;font-size:13px;color:rgba(255,255,255,.65)}
   .counter b{font-family:'Playfair Display',serif;font-size:32px;color:var(--gold-lt);display:block;font-weight:600}
-  .qr-hint{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin:16px 0 4px;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.7)}
-  .qr-hint .qr{width:54px;height:54px;flex:none;border-radius:6px;background:#fff;padding:5px}
-  .qr-hint b{color:#fff}
 
 
   /* ---- landing (per mockup) ---- */
@@ -690,7 +687,6 @@
     <div class="tree-wrap"><div class="tree" id="bigTree" style="--c:22px"></div><div class="gifts" id="gifts"></div></div>
     <div class="legend"><span><i style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></i>Your wishes glow</span><span><i style="background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></i>Waiting for a wish</span></div>
     <div class="counter"><b id="treeCount">12,480</b><span id="treeCountTxt">wishes painted so far</span></div>
-    <div class="qr-hint"><svg class="qr" viewBox="0 0 21 21" id="qr"></svg><span><b>At an Asian Paints store?</b> Scan the QR code next to the in-store Wish Tree and watch your wish appear on the big screen.</span></div>
     <div class="spacer"></div>
     <button type="button" class="btn primary" onclick="newWish()">🎨&nbsp; Paint another wish</button>
   </section>
@@ -800,10 +796,6 @@ function bokeh(){const b=$('bokeh'),r=rng(11);let h="";
     h+=`<i style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;opacity:${o};filter:blur(${(1+r()*3).toFixed(1)}px);
       background:radial-gradient(circle,rgba(${c},.55) 0%,rgba(${c},.75) ${edge?78:60}%,rgba(${c},1) ${edge?88:70}%,rgba(${c},0) 92%);animation-delay:${-r()*18}s"></i>`;}
   b.innerHTML=h;}
-function fakeQR(){const r=rng(5);let h='<rect width="21" height="21" fill="#fff"/>';
-  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#000"/>`;
-  for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(r()>.5)h+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#000"/>`;}
-  $('qr').innerHTML=h+fin(0,0)+fin(14,0)+fin(0,14);}
 
 /* ======= SHADE PICKER (gift-tag shade cards) ======= */
 function buildShades(){
@@ -1046,7 +1038,7 @@ const snow=(()=>{const cv=$('snow'),ctx=cv.getContext('2d');let flakes=[],W,H;
   function mk(y){return{x:Math.random()*W,y:y??Math.random()*H,r:.8+Math.random()*2.6,s:.3+Math.random()*.9,d:Math.random()*6.28,o:.4+Math.random()*.5}}
   size();addEventListener('resize',size);for(let i=0;i<60;i++)flakes.push(mk());
   // keep text readable: flakes don't show while they pass behind headings, copy and buttons
-  let holes=[],lastHoles=0;const TXT='.screen.active :is(h1,h2,h3,p,.sub,.stats,.script,.step,.counter,.btn,label,.field,.how)';
+  let holes=[],lastHoles=0;const TXT='.screen.active :is(h1,h2,h3,p,.sub,.stats,.script,.step,.counter,.btn,label,.field,.how), #hdr .pill, #hdr .logo-tab, #hdr button';
   function findHoles(){const a=$('app').getBoundingClientRect();holes=[...document.querySelectorAll(TXT)].map(e=>e.getBoundingClientRect())
     .filter(r=>r.width&&r.bottom>a.top&&r.top<a.bottom).map(r=>[r.left-a.left-4,r.top-a.top-4,r.right-a.left+4,r.bottom-a.top+4]);}
   const hidden=f=>holes.some(h=>f.x>h[0]&&f.x<h[2]&&f.y>h[1]&&f.y<h[3]);
@@ -1092,7 +1084,7 @@ const music=(()=>{const N={D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493
     document.querySelectorAll('.tree').forEach(t=>{t.style.setProperty('--ry',cx.toFixed(2)+'deg');t.style.setProperty('--rx',cy.toFixed(2)+'deg');});
     requestAnimationFrame(loop);})(0);})();
 /* ======= BOOT ======= */
-bokeh();fakeQR();buildShades();renderTree($('heroTree'),{full:true});drawBranch();renderGifts();envPine();
+bokeh();buildShades();renderTree($('heroTree'),{full:true});drawBranch();renderGifts();envPine();
 warmLights($('hdrLights'),440,34,12);warmLights($('giftLights'),440,34,12);
 // "0 wishes painted" looks broken at launch, so invite people to be first instead
 function showCount(n){const z=n<1;$('homeCount').textContent=z?'':n.toLocaleString();$('treeCount').textContent=z?'':n.toLocaleString();
