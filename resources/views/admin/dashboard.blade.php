@@ -7,7 +7,7 @@
 <div class="grid g4 mb">
   <div class="card kpi hl"><div class="l">@include('admin.icon', ['i' => 'leads']) Leads</div><div class="n">{{ number_format($stats['leads']) }}</div><div class="s">{{ $stats['leadsToday'] }} today · {{ $stats['leadsNew'] }} waiting for a call</div></div>
   <div class="card kpi"><div class="l">@include('admin.icon', ['i' => 'check']) Converted leads</div><div class="n">{{ number_format($stats['converted']) }}</div><div class="s">{{ $stats['leads'] ? round($stats['converted'] / $stats['leads'] * 100) : 0 }}% of leads</div></div>
-  <div class="card kpi"><div class="l">@include('admin.icon', ['i' => 'brush']) Wishes painted</div><div class="n">{{ number_format($stats['wishes']) }}</div><div class="s">{{ $stats['wishesToday'] }} today · {{ $stats['replies'] }} {{ $stats['replies'] === 1 ? 'reply' : 'replies' }}</div></div>
+  <div class="card kpi"><div class="l">@include('admin.icon', ['i' => 'brush']) Wishes painted</div><div class="n">{{ number_format($stats['wishes']) }}</div><div class="s">{{ $stats['wishesToday'] }} today · {{ $stats['replies'] }} {{ $stats['replies'] === 1 ? 'reply' : 'replies' }}<br>Home page shows {{ number_format(\App\Models\Setting::publicWishCount()) }} · <a href="{{ route('admin.settings') }}">Edit</a></div></div>
   <div class="card kpi"><div class="l">@include('admin.icon', ['i' => 'gift']) Wish links opened</div><div class="n">{{ number_format($stats['opens']) }}</div><div class="s">{{ $stats['wishes'] ? number_format($stats['opens'] / $stats['wishes'], 1) : '0' }} opens per wish</div></div>
 </div>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
+use App\Models\Setting;
 use App\Models\Wish;
 use App\Support\ClientMeta;
 use Illuminate\Http\JsonResponse;
@@ -59,6 +60,6 @@ class WishController extends Controller
 
     private function count(): int
     {
-        return Wish::count() + config('wishes.count_offset');
+        return Setting::publicWishCount();
     }
 }

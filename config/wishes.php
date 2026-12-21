@@ -1,7 +1,8 @@
 <?php
 
 return [
-    // Added to the public "wishes painted" counter. Keep 0 for an honest count.
+    // Starting value for the extra wishes added to the public counter.
+    // Admins change it under Admin → Settings, which takes priority over this.
     'count_offset' => (int) env('WISH_COUNT_OFFSET', 0),
 
     // Number of shade cards on the public Wish Tree (11 rows = 66 cards).

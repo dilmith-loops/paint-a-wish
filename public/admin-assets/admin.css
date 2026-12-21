@@ -103,3 +103,14 @@ form.filters .dt span{font-size:12px;font-weight:700;color:var(--muted)}
 form.filters .dt input{border:0;background:transparent}
 form.filters .dt:focus-within{outline:2px solid rgba(232,184,74,.5);border-color:var(--gold)}
 form.filters .dt input:focus{outline:0}
+
+/* v3: settings */
+.set-card{max-width:640px}
+.set-card label{display:block;font-weight:700;margin:18px 0 6px}
+.set-row{display:flex;gap:10px}
+.set-row input{flex:1;max-width:220px;font-size:20px;font-weight:800;padding:10px 14px}
+.counter-preview{margin:16px 0 4px;padding:18px 20px;border-radius:14px;background:linear-gradient(160deg,#173d2b,#0d2219);color:#fff8ec;font-size:18px;font-weight:700}
+.counter-preview b{color:#E9C46A;font-size:28px;margin-right:6px}
+.set-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:20px 0 12px}
+.set-facts dt{color:#6b7280}.set-facts dd{margin:0;font-weight:700}
+.small{font-size:13px;margin-top:14px}

@@ -6,7 +6,7 @@
 <title>@yield('title', 'Dashboard') · Paint a Wish Admin</title>
 <link rel="icon" href="{{ asset('admin-assets/icon.svg') }}">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=2">
+<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=3">
 </head>
 <body>
 <div class="shell">
@@ -19,6 +19,7 @@
         @php($newLeads = \App\Models\Lead::where('status','new')->count())
         @if($newLeads)<span class="badge">{{ $newLeads }}</span>@endif</a>
       <a href="{{ route('admin.wishes.index') }}" class="{{ request()->routeIs('admin.wishes.*') ? 'on' : '' }}">@include('admin.icon', ['i' => 'tree']) Wishes</a>
+      <a href="{{ route('admin.settings') }}" class="{{ request()->routeIs('admin.settings') ? 'on' : '' }}">@include('admin.icon', ['i' => 'settings']) Settings</a>
       <a href="{{ route('home') }}" target="_blank" rel="noopener">@include('admin.icon', ['i' => 'external']) Open the app</a>
     </nav>
     <div class="bottom">
