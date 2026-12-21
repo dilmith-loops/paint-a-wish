@@ -10,7 +10,7 @@
 <link rel="icon" href="{{ICON}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Kavivanar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Kavivanar&family=Abhaya+Libre:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --pine:#0E2A1F; --pine2:#17402E; --pine3:#1F5139;
@@ -203,12 +203,18 @@
   .garland{position:absolute;left:0;right:0;top:-120px;height:120px;z-index:4;pointer-events:none;transition:top 1s cubic-bezier(.3,1.4,.5,1)}
   .stage.done .garland{top:0}
   .roller{position:absolute;left:0;top:0;width:96px;height:150px;pointer-events:none;z-index:5;transition:opacity .4s;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
-  .msg{position:absolute;left:7%;right:33%;top:21%;z-index:3;pointer-events:none}
+  .msg{position:absolute;left:7%;right:9%;top:19%;z-index:3;pointer-events:none}
   .msg .to,.msg .body,.msg .from{font-family:var(--hand);clip-path:inset(0 100% 0 0);transition:clip-path 1.4s ease}
   .stage.done .msg .to,.stage.done .msg .body,.stage.done .msg .from{clip-path:inset(0 -10% 0 0)}
   .msg .to{font-size:30px;font-weight:700;transition-delay:.6s}
   .msg .body{font-size:31px;line-height:1.22;margin:10px 0 14px;font-weight:500;word-wrap:break-word;transition-delay:1.2s!important}
   .msg .from{font-size:25px;transition-delay:2.3s!important}
+  .msg .body{text-wrap:pretty}
+  .msg .si{font-weight:600;letter-spacing:.2px}
+  .msg .body.si{line-height:1.38}
+  .msg .to.si{font-size:30px}.msg .from.si{font-size:26px}
+  .msg .body.ta{line-height:1.35}
+  .msg .heart{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:.8em;margin-left:2px;vertical-align:.05em}
   .shade-chip{position:absolute;left:14px;bottom:14px;z-index:5;background:#fff;border-radius:6px;padding:5px;display:flex;gap:9px;align-items:center;
               box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:all .6s 3s;color:var(--ink)}
   .stage.done .shade-chip{opacity:1;transform:none}
@@ -882,9 +888,13 @@ async function startReveal(w){
   const s=SHADES[w.s]||SHADES[0],tc=textOn(s.c);
   go('s-reveal');
   const stage=$('stage');stage.classList.remove('done');$('ractions').classList.remove('show');
-  $('mTo').textContent=`Dear ${w.t},`;$('mBody').textContent=w.m;
-  const scriptFont=t=>/[\u0B80-\u0BFF]/.test(t)?"'Kavivanar','Caveat',cursive":/[\u0D80-\u0DFF]/.test(t)?"'Caveat','Noto Sans Sinhala',cursive":'';
-  ['mTo','mBody','mFrom'].forEach(id=>$(id).style.fontFamily=scriptFont($(id).textContent));$('mFrom').textContent=`With love, ${w.f} ❤`;
+  $('mTo').textContent=`Dear ${w.t},`;
+  $('mBody').textContent=w.m.replace(/\s+(?=[\p{Extended_Pictographic}\uFE0F\u200D\s]+$)/u,'\u00A0'); // trailing emoji stay with the last word
+  const scriptFont=t=>/[\u0B80-\u0BFF]/.test(t)?"'Kavivanar','Caveat',cursive":/[\u0D80-\u0DFF]/.test(t)?"'Caveat','Abhaya Libre','Noto Sans Sinhala',cursive":'';
+  $('mFrom').textContent=`With love, ${w.f} `;
+  ['mTo','mBody','mFrom'].forEach(id=>{const t=$(id).textContent;$(id).style.fontFamily=scriptFont(t);
+    $(id).classList.toggle('si',/[\u0D80-\u0DFF]/.test(t));$(id).classList.toggle('ta',/[\u0B80-\u0BFF]/.test(t));});
+  const heart=document.createElement('span');heart.className='heart';heart.textContent='❤️';$('mFrom').appendChild(heart);
   $('msg').style.color=tc;fitWish();$('msg').style.textShadow=tc==='#FFFFFF'?'0 1px 3px rgba(0,0,0,.3)':'0 1px 0 rgba(255,255,255,.4)';
   $('slSw').style.background=s.c;$('slName').textContent=s.n;$('slCode').textContent=`asianpaints · ${s.code}`;
   $('rollerHead').setAttribute('fill',s.c);
@@ -892,9 +902,9 @@ async function startReveal(w){
   pineGarland($('garland'));
   requestAnimationFrame(()=>paintWall(s.c,()=>{stage.classList.add('done');setTimeout(()=>$('ractions').classList.add('show'),1200);}));
 }
-function fitWish(){const m=$('msg'),b=$('mBody'),max=$('stage').clientHeight*.52;
-  for(let fs=31;fs>=17;fs-=1){b.style.fontSize=fs+'px';if(m.scrollHeight<=max)break;}}
-document.fonts&&['31px Kavivanar','31px "Noto Sans Sinhala"','31px Caveat'].forEach(f=>document.fonts.load(f,'இසa').then(()=>{if($('s-reveal').classList.contains('active'))fitWish();}));
+function fitWish(){const m=$('msg'),b=$('mBody'),max=$('stage').clientHeight*.46,big=b.classList.contains('si')?37:b.classList.contains('ta')?27:31;
+  for(let fs=big;fs>=16;fs-=1){b.style.fontSize=fs+'px';if(m.scrollHeight<=max)break;}}
+document.fonts&&['31px Kavivanar','600 31px "Abhaya Libre"','31px Caveat'].forEach(f=>document.fonts.load(f,'இසa').then(()=>{if($('s-reveal').classList.contains('active'))fitWish();}));
 document.fonts&&document.fonts.ready.then(()=>{if($('s-reveal').classList.contains('active'))fitWish();});
 function replay(){startReveal(revealWish);}
 function paintBack(){
