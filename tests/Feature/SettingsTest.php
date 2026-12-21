@@ -13,7 +13,7 @@ class SettingsTest extends TestCase
 
     private function wish(): Wish
     {
-        return Wish::create(['to_name' => 'A', 'from_name' => 'B', 'message' => 'm', 'shade' => 0]);
+        return Wish::create(['to_name' => 'A', 'from_name' => 'B', 'message' => 'm', 'shade' => 'X122']);
     }
 
     public function test_admin_sets_the_public_wish_count_and_new_wishes_add_to_it(): void

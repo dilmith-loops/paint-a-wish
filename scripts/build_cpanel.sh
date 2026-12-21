@@ -42,6 +42,7 @@ sed -e "s#^APP_NAME=.*#APP_NAME=\"Paint a Wish\"#" -e "s#^APP_ENV=.*#APP_ENV=pro
 echo "SESSION_SECURE_COOKIE=true" >> "$OUT/.env.cpanel"
 php scripts/dump_schema.php "$ROOT" > "$OUT/schema.sql"
 cp DEPLOY.md "$OUT/DEPLOY.md"
+cp scripts/upgrade-2026-12-21.sql "$OUT/upgrade-2026-12-21.sql"
 rm -f "$ZIP"
-(cd "$OUT" && zip -qr -X "$ZIP" apc-app public_html .env.cpanel schema.sql DEPLOY.md)
+(cd "$OUT" && zip -qr -X "$ZIP" apc-app public_html .env.cpanel schema.sql upgrade-2026-12-21.sql DEPLOY.md)
 ls -lh "$ZIP"

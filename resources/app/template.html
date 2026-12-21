@@ -123,6 +123,30 @@
   .tagc .cd{font-size:9.5px;color:var(--muted);letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center}
   .tagc .cd img{height:10px;opacity:.9}
   .mood{font-family:var(--hand);font-size:24px;color:var(--gold-lt);min-height:32px;text-align:center;margin:4px 0 10px}
+  .fam-tabs{display:flex;gap:8px;overflow-x:auto;margin:16px -22px 0;padding:2px 22px 4px;scrollbar-width:none}
+  .fam-tabs::-webkit-scrollbar{display:none}
+  .fam-tabs button{flex:none;appearance:none;border:1px solid rgba(232,184,74,.4);background:rgba(255,248,236,.06);color:var(--cream);
+    font:600 13px var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .fam-tabs button i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+  .fam-tabs button small{opacity:.6;font-weight:600}
+  .fam-tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .shade-search{display:flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,248,236,.94);border-radius:12px;padding:0 12px}
+  .shade-search svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;flex:none}
+  .shade-search input{flex:1;border:0;background:none;font:500 15px var(--sans);color:var(--ink);padding:12px 0;outline:none;min-width:0}
+  .swgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 6px}
+  .swc{appearance:none;border:0;cursor:pointer;text-align:left;padding:4px 4px 6px;border-radius:6px;font-family:var(--sans);
+    background:linear-gradient(170deg,#fff,#efe9df);box-shadow:0 2px 2px rgba(0,0,0,.3),0 6px 12px rgba(0,0,0,.25);content-visibility:auto;contain-intrinsic-size:auto 92px}
+  .swc .sw{height:48px;border-radius:3px;position:relative;box-shadow:inset 0 -8px 14px rgba(0,0,0,.08)}
+  .swc .nm{font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.15;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .swc .cd{font-size:9.5px;color:var(--muted);letter-spacing:.3px}
+  .swc.sel{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(232,184,74,.6)}
+  .swc.sel .sw::after{content:"✓";position:absolute;right:5px;top:2px;font-weight:700;font-size:13px;color:var(--tc)}
+  #s-shade [hidden]{display:none!important}
+  .sw-empty{margin:22px 0;text-align:center;color:rgba(255,248,236,.75);font-size:14px}
+  .shade-foot{position:sticky;bottom:-24px;margin:0 -22px -24px;padding:6px 22px 24px;z-index:3;
+    background:linear-gradient(rgba(14,42,31,0),rgba(14,42,31,.92) 28%,#0E2A1F)}
+  .shade-foot .mood{margin:0 0 8px;font-size:22px;min-height:28px}
+  @media (max-width:370px){.swgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
   /* write */
   .gift-tag{position:relative;border-radius:14px;padding:16px 18px;margin:14px 0 18px;transition:background .5s,color .5s;
@@ -524,10 +548,17 @@
     <div class="reply-banner" id="replyBanner" hidden></div>
     <h2>What colour is your wish?</h2>
     <p class="sub">Every shade has a feeling. Pick the one that suits your wish.</p>
+    <div class="fam-tabs" id="famTabs" role="tablist"></div>
+    <label class="shade-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="shadeQ" type="search" autocomplete="off" placeholder="Search by shade name or code"></label>
     <div class="tags" id="shades"></div>
-    <div class="mood" id="mood">&nbsp;</div>
+    <div class="swgrid" id="swgrid" hidden></div>
+    <div class="sw-empty" id="swEmpty" hidden>No shade matches that. Try a name like “rose” or a code like 8063.</div>
     <div class="spacer"></div>
-    <button type="button" class="btn primary" id="shadeNext" disabled onclick="go('s-write')">Next: write your wish →</button>
+    <div class="shade-foot">
+      <div class="mood" id="mood">&nbsp;</div>
+      <button type="button" class="btn primary" id="shadeNext" disabled onclick="go('s-write')">Next: write your wish →</button>
+    </div>
   </section>
 
   <!-- 3. WRITE -->
@@ -716,22 +747,14 @@
 </div>
 
 <script>
-/* ======= SHADES: real Asian Paints shade names, codes and on-screen hex values from the asianpaints.com
-   colour catalogue. Confirm with the Causeway team that each is in the Sri Lanka range. ======= */
-const SHADES = [
-  {n:"Auspicious Red",  c:"#C04756", code:"X202", mood:"for big, bold, joyful love"},
-  {n:"Jolly Holly",     c:"#519E40", code:"7653", mood:"for new beginnings & growth"},
-  {n:"Victorian Gold",  c:"#EEB81B", code:"X103", mood:"for dreams that shine bright"},
-  {n:"Winged Angel",    c:"#F7EDE9", code:"8100", mood:"for peace & a fresh start"},
-  {n:"Pink Candy",      c:"#F29495", code:"8063", mood:"for sweet, playful moments"},
-  {n:"Silent Night",    c:"#5D646A", code:"8254", mood:"for quiet, heartfelt wishes"},
-  {n:"Ginger Bread",    c:"#B2856D", code:"8599", mood:"for warmth & home"},
-  {n:"Morning Frost",   c:"#82C5DD", code:"7361", mood:"for calm & healing"},
-  {n:"Plum Pudding",    c:"#70525B", code:"K291", mood:"for family & togetherness"},
-  {n:"Festivity",       c:"#D9CF4C", code:"7774", mood:"for celebration & cheer"},
-  {n:"Sleigh Bells",    c:"#868685", code:"8295", mood:"for safe journeys home"},
-  {n:"Pine Lake",       c:"#2F805B", code:"9755", mood:"for health & strength"},
-];
+/* ======= SHADES: the full Asian Paints Causeway colour catalogue (code, name, on-screen hex, family),
+   taken from asianpaintscauseway.com. The 12 Christmas picks open first. ======= */
+const CAT = {{SHADES_JSON}};
+const SHADE_BY = {};
+const ALL_SHADES = CAT.shades.map(([code,n,c,f])=>SHADE_BY[code]={code,n,c,f});
+const PICKS = CAT.picks.map(p=>Object.assign(SHADE_BY[p.code],{mood:p.mood}));
+/* old links stored a position 0-11 in the first list; new ones store the shade code */
+const shadeOf = s => SHADE_BY[s] || (/^\d{1,2}$/.test(String(s)) && SHADE_BY[CAT.legacy[+s]]) || PICKS[0];
 const IDEAS = [
   "May your home be full of colour & laughter 🎄",
   "Thank you for brightening my whole year ✨",
@@ -803,17 +826,37 @@ function bokeh(){const b=$('bokeh'),r=rng(11);let h="";
       background:radial-gradient(circle,rgba(${c},.55) 0%,rgba(${c},.75) ${edge?78:60}%,rgba(${c},1) ${edge?88:70}%,rgba(${c},0) 92%);animation-delay:${-r()*18}s"></i>`;}
   b.innerHTML=h;}
 
-/* ======= SHADE PICKER (gift-tag shade cards) ======= */
+/* ======= SHADE PICKER: Christmas gift tags first, then every catalogue family, plus search ======= */
+let shadeTab='picks';
+function pickShade(sh){state.shade=sh;
+  document.querySelectorAll('#s-shade .sel').forEach(x=>x.classList.remove('sel'));
+  document.querySelectorAll(`#s-shade [data-code="${sh.code}"]`).forEach(x=>x.classList.add('sel'));
+  $('mood').textContent = sh.mood ? `${sh.n}: ${sh.mood}` : `${sh.n} · ${sh.code}`;
+  $('shadeNext').disabled=false;sound.tick();
+  const pc=$('pcard');pc.style.background=sh.c;pc.style.color=textOn(sh.c);
+  $('pname').textContent=sh.n;$('pcode').textContent=`Asian Paints Causeway shade ${sh.code}`;}
+function swCard(sh){const sel=state.shade&&state.shade.code===sh.code?' sel':'';
+  return `<button type="button" class="swc${sel}" data-code="${sh.code}" style="--tc:${textOn(sh.c)}" title="${sh.n} ${sh.code}"><div class="sw" style="background:${sh.c}"></div><div class="nm">${sh.n}</div><div class="cd">${sh.code}</div></button>`;}
+function renderShades(){
+  const q=$('shadeQ').value.trim().toLowerCase();let list=null;
+  if(q) list=ALL_SHADES.filter(x=>x.n.toLowerCase().includes(q)||x.code.toLowerCase().includes(q));
+  else if(shadeTab!=='picks') list=ALL_SHADES.filter(x=>x.f===+shadeTab);
+  $('famTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',!q&&b.dataset.tab===shadeTab));
+  $('shades').hidden=!!list;$('swgrid').hidden=!list||!list.length;$('swEmpty').hidden=!list||!!list.length;
+  if(list)$('swgrid').innerHTML=list.map(swCard).join('');}
 function buildShades(){
-  $('shades').innerHTML = SHADES.map((s,i)=>`<div class="tag-wrap"><button class="tagc" data-i="${i}" style="--r:${[-4,2,-2,3,-3,1][i%6]}deg;--tc:${textOn(s.c)}">
+  $('shades').innerHTML = PICKS.map((s,i)=>`<div class="tag-wrap"><button class="tagc" data-code="${s.code}" style="--r:${[-4,2,-2,3,-3,1][i%6]}deg;--tc:${textOn(s.c)}">
     <span class="hole"></span><div class="sw" style="background:${s.c}"></div><div class="nm">${s.n}</div>
     <div class="cd"><span>${s.code}</span><img src="{{ICON}}" alt=""></div></button></div>`).join('');
-  $('shades').onclick = e=>{const b=e.target.closest('.tagc');if(!b)return;
-    document.querySelectorAll('.tagc').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-    state.shade = SHADES[+b.dataset.i];$('mood').textContent = `${state.shade.n}: ${state.shade.mood}`;
-    $('shadeNext').disabled=false;sound.tick();
-    const pc=$('pcard');pc.style.background=state.shade.c;pc.style.color=textOn(state.shade.c);
-    $('pname').textContent=state.shade.n;$('pcode').textContent=`Asian Paints shade ${state.shade.code}`;};
+  const dot=f=>ALL_SHADES.filter(x=>x.f===f)[Math.floor(ALL_SHADES.filter(x=>x.f===f).length*.55)].c;
+  $('famTabs').innerHTML=`<button type="button" role="tab" data-tab="picks">🎄 Christmas picks</button>`+
+    CAT.families.map((n,f)=>`<button type="button" role="tab" data-tab="${f}"><i style="background:${dot(f)}"></i>${n} <small>${ALL_SHADES.filter(x=>x.f===f).length}</small></button>`).join('');
+  $('shadeQ').placeholder=`Search all ${ALL_SHADES.length.toLocaleString()} shades by name or code`;
+  $('famTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;shadeTab=b.dataset.tab;$('shadeQ').value='';renderShades();
+    b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});};
+  $('shadeQ').oninput=renderShades;
+  $('s-shade').addEventListener('click',e=>{const b=e.target.closest('[data-code]');if(b&&!b.closest('#famTabs'))pickShade(SHADE_BY[b.dataset.code]);});
+  renderShades();
 }
 
 /* ======= WRITE ======= */
@@ -824,7 +867,7 @@ $('ideas').innerHTML = IDEAS.map(t=>`<button type="button">${t}</button>`).join(
 $('ideas').onclick=e=>{if(e.target.tagName!=='BUTTON')return;$('fMsg').value=e.target.textContent;validate();};
 
 async function makeWish(){
-  const w={t:state.to,m:state.msg,f:state.from,s:SHADES.indexOf(state.shade)};
+  const w={t:state.to,m:state.msg,f:state.from,s:state.shade.code};
   currentLink = location.href.split(/[?#]/)[0] + '?w=' + enc(w); lastWishId=null;
   if(API){const b=$('writeNext');b.disabled=true;b.textContent='Wrapping…';
     try{const d=await apiCall('wishes',{to:w.t,from:w.f,message:w.m,shade:w.s,on_tree:$('fTree').checked,reply_to:replyCode,website:'',...utm()});
@@ -885,7 +928,7 @@ function tintLayer(hex){
 
 async function startReveal(w){
   await room.ready;
-  const s=SHADES[w.s]||SHADES[0],tc=textOn(s.c);
+  const s=shadeOf(w.s),tc=textOn(s.c);
   go('s-reveal');
   const stage=$('stage');stage.classList.remove('done');$('ractions').classList.remove('show');
   $('mTo').textContent=`Dear ${w.t},`;
@@ -921,7 +964,7 @@ function paintBackNow(){
   go('s-shade');}
 function newWish(){previewMode=false;replyCode=null;resetForm();$('replyBanner').hidden=true;if(location.hash||location.search)history.replaceState(null,'',location.pathname);go('s-shade');}
 function resetForm(){state={shade:null,to:"",msg:"",from:""};['fTo','fMsg','fFrom'].forEach(id=>$(id).value='');
-  document.querySelectorAll('.tagc').forEach(x=>x.classList.remove('sel'));$('shadeNext').disabled=true;$('mood').innerHTML='&nbsp;';validate();}
+  document.querySelectorAll('#s-shade .sel').forEach(x=>x.classList.remove('sel'));$('shadeNext').disabled=true;$('shadeQ').value='';shadeTab='picks';renderShades();$('mood').innerHTML='&nbsp;';validate();}
 
 function paintWall(hex,done){
   cancelAnimationFrame(anim);
@@ -1015,13 +1058,13 @@ function renderTree(el,opts={}){
   const fill=new Array(total).fill(null);
   // with the backend, the cards use the colours people really picked (newest 66); otherwise demo colours
   const myIds=new Set(mine.map(x=>x.id).filter(Boolean)),real=serverTree?serverTree.items.filter(i=>!myIds.has(i.id)).reverse():[];
-  order.slice(0,seeded).forEach((p,i)=>fill[p]={c:(real.length?SHADES[real[i%real.length].s]||SHADES[0]:SHADES[Math.floor(r()*SHADES.length)]).c});
+  order.slice(0,seeded).forEach((p,i)=>fill[p]={c:(real.length?shadeOf(real[i%real.length].s):PICKS[Math.floor(r()*PICKS.length)]).c});
   const free=order.slice(seeded),shown=free.length?mine.slice(-free.length):[];
   // newest wish goes in the free slot nearest the middle of the tree so it's always easy to spot
   const rowOf=i=>{let r=1,c=1;while(i>=c){r++;c+=r;}return r;};
   const slots=free.slice();let best=null;
   if(shown.length){const bi=slots.reduce((b,q,i)=>Math.abs(rowOf(q)-6)<Math.abs(rowOf(slots[b])-6)?i:b,0);best=slots.splice(bi,1)[0];}
-  shown.forEach((w,i)=>{const last=i===shown.length-1;fill[last?best:slots[i]]={c:(SHADES[w.s]||SHADES[0]).c,mine:true,last};});
+  shown.forEach((w,i)=>{const last=i===shown.length-1;fill[last?best:slots[i]]={c:shadeOf(w.s).c,mine:true,last};});
   let html=star3d(el.id),idx=0;const jr=rng(99);
   for(let row=1;row<=ROWS;row++){html+='<div class="row">';
     for(let k=0;k<row;k++){const f=fill[idx++];

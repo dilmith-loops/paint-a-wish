@@ -10,6 +10,7 @@ Requirements: PHP 8.3 or newer (cPanel → MultiPHP Manager) and one MySQL datab
 | `public_html/apc/` | Inside `public_html`, so the site is at `https://your-domain/apc/`. |
 | `.env.cpanel` | Rename to `.env` and put it in `apc-app/`. |
 | `schema.sql` | Import into MySQL with phpMyAdmin (only if you can't run `php artisan migrate`). |
+| `upgrade-2026-12-21.sql` | Only for a database set up from an earlier zip: import it once in phpMyAdmin to add Settings and the full shade catalogue. (Or run `php artisan migrate --force`.) |
 
 The `apc-app` folder must sit two levels above `public_html/apc`. If you use a different folder name or depth, edit the three `../../apc-app/` paths in `public_html/apc/index.php`.
 

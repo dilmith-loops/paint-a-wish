@@ -27,10 +27,11 @@ class DashboardController extends Controller
             return ['date' => $d, 'wishes' => (int) ($wishDays[$d] ?? 0), 'leads' => (int) ($leadDays[$d] ?? 0)];
         });
 
-        // every shade, most-wished first (shades nobody picked yet are listed too, at 0)
-        $counts = Wish::selectRaw('shade, COUNT(*) as c')->groupBy('shade')->pluck('c', 'shade');
-        $shades = collect(config('wishes.shades'))->map(fn ($s, $i) => $s + ['c' => (int) ($counts[$i] ?? 0)])
-            ->sortByDesc('c')->values();
+        // the 12 most-wished shades; topped up with the Christmas picks (at 0) early in the campaign
+        $all = config('wishes.shades');
+        $counts = Wish::selectRaw('shade, COUNT(*) as c')->groupBy('shade')->orderByDesc('c')->limit(12)->pluck('c', 'shade');
+        $codes = $counts->keys()->merge(config('wishes.legacy_shades'))->unique()->filter(fn ($c) => isset($all[$c]))->take(12);
+        $shades = $codes->map(fn ($c) => $all[$c] + ['c' => (int) ($counts[$c] ?? 0)])->sortByDesc('c')->values();
 
         return view('admin.dashboard', [
             'stats' => [

@@ -16,7 +16,7 @@ class Wish extends Model
 
     protected function casts(): array
     {
-        return ['on_tree' => 'boolean', 'hidden' => 'boolean', 'shade' => 'integer'];
+        return ['on_tree' => 'boolean', 'hidden' => 'boolean', 'shade' => 'string'];
     }
 
     protected static function booted(): void
@@ -38,7 +38,7 @@ class Wish extends Model
 
     public function shadeInfo(): array
     {
-        return config('wishes.shades')[$this->shade] ?? ['name' => 'Unknown', 'code' => '-', 'hex' => '#cccccc'];
+        return config('wishes.shades')[$this->shade] ?? ['name' => 'Unknown', 'code' => (string) $this->shade, 'hex' => '#cccccc', 'family' => ''];
     }
 
     public function url(): string

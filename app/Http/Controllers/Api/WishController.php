@@ -9,6 +9,7 @@ use App\Models\Wish;
 use App\Support\ClientMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class WishController extends Controller
 {
@@ -18,7 +19,7 @@ class WishController extends Controller
             'to' => ['required', 'string', 'max:24'],
             'from' => ['required', 'string', 'max:24'],
             'message' => ['required', 'string', 'max:140'],
-            'shade' => ['required', 'integer', 'min:0', 'max:'.(count(config('wishes.shades')) - 1)],
+            'shade' => ['required', 'string', Rule::in(array_keys(config('wishes.shades')))],
             'on_tree' => ['boolean'],
             'reply_to' => ['nullable', 'string', 'max:16'],
             'website' => ['nullable', 'max:0'], // honeypot: real users never see this field

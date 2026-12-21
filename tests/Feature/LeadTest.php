@@ -29,7 +29,7 @@ class LeadTest extends TestCase
 
     public function test_a_lead_is_captured_with_consent_record(): void
     {
-        $wish = Wish::create(['to_name' => 'A', 'from_name' => 'B', 'message' => 'm', 'shade' => 0]);
+        $wish = Wish::create(['to_name' => 'A', 'from_name' => 'B', 'message' => 'm', 'shade' => 'X122']);
         $this->postJson('/api/leads', $this->leadData(['wish_id' => $wish->id, 'utm_campaign' => 'xmas']))->assertCreated();
 
         $lead = Lead::firstOrFail();
@@ -107,7 +107,7 @@ class LeadTest extends TestCase
     public function test_admin_can_hide_a_wish_from_the_tree(): void
     {
         $admin = User::factory()->create();
-        $wish = Wish::create(['to_name' => 'A', 'from_name' => 'B', 'message' => 'rude', 'shade' => 0]);
+        $wish = Wish::create(['to_name' => 'A', 'from_name' => 'B', 'message' => 'rude', 'shade' => 'X122']);
         $this->actingAs($admin)->post('/admin/wishes/'.$wish->id.'/toggle')->assertRedirect();
         $this->assertTrue($wish->fresh()->hidden);
         $this->getJson('/api/tree')->assertJsonCount(0, 'items');
@@ -131,7 +131,7 @@ class LeadTest extends TestCase
     public function test_the_wish_painted_after_the_sheet_is_linked_to_the_contact(): void
     {
         $this->postJson('/api/contact', ['phone' => '077 123 4567', 'email' => 'nimali@example.com', 'consent' => true])->assertCreated();
-        $this->postJson('/api/wishes', ['to' => 'Amma', 'from' => 'Nimali', 'message' => 'Merry Christmas', 'shade' => 1])->assertCreated();
+        $this->postJson('/api/wishes', ['to' => 'Amma', 'from' => 'Nimali', 'message' => 'Merry Christmas', 'shade' => '7653'])->assertCreated();
 
         $lead = Lead::firstOrFail();
         $this->assertSame('Nimali', $lead->name);
