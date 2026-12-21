@@ -1,0 +1,57 @@
+# Paint a Wish: deploying the Laravel version on cPanel
+
+Requirements: PHP 8.3 or newer (cPanel → MultiPHP Manager) and one MySQL database.
+
+## What's in this zip
+
+| Folder / file | Where it goes |
+|---|---|
+| `apc-app/` | Your home folder, **next to** `public_html` (e.g. `/home/USER/apc-app`). Never inside `public_html`. |
+| `public_html/apc/` | Inside `public_html`, so the site is at `https://your-domain/apc/`. |
+| `.env.cpanel` | Rename to `.env` and put it in `apc-app/`. |
+| `schema.sql` | Import into MySQL with phpMyAdmin (only if you can't run `php artisan migrate`). |
+
+The `apc-app` folder must sit two levels above `public_html/apc`. If you use a different folder name or depth, edit the three `../../apc-app/` paths in `public_html/apc/index.php`.
+
+## Steps
+
+1. **Back up the old version.** If `public_html/apc/` already holds the static version (`index.php`, `og-image.jpg`), move it to something like `apc-old`. Links people already shared (`?w=…`) keep working in the new version.
+2. **Upload and extract** the zip in your home folder with File Manager. Move `public_html/apc` into place if it didn't land there.
+3. **Create the database.** Go to cPanel → MySQL Databases. Create a database and a user, then add the user to the database with ALL PRIVILEGES.
+4. **Configure.** Rename `.env.cpanel` to `.env`, move it into `apc-app/`, then fill in:
+   - `APP_URL`: the full address, e.g. `https://uat.loopsintegrated.co/apc`
+   - `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`: the values from step 3 (cPanel prefixes them with your username).
+   - `APP_KEY` is already generated. Keep it the same from now on, or sessions break.
+5. **Create the tables and the admin account.** Open phpMyAdmin, select the database, go to Import, and choose `schema.sql`. It creates every table and the admin login (the password is stored only as an encrypted hash). Later, `php artisan migrate --force` will see the tables are already there.
+6. **Permissions.** `apc-app/storage` and `apc-app/bootstrap/cache` must be writable (755 is usually enough on cPanel).
+7. **Sign in** at `https://your-domain/apc/admin/login` with the admin email and password you were given. There is no public sign-up page.
+
+## Check that it works
+
+- `https://your-domain/apc/` shows the landing page. The counter shows the real number of wishes.
+- Paint a wish. The share link looks like `…/apc/w/AbC123xYz0`.
+- Tap the Safe Painting Service card on the send screen, submit the form, and the lead appears in **Admin → Leads**.
+- Paste a wish link into WhatsApp. The preview should say "*Name* painted a Christmas wish for *Name*!"
+
+## Admin panel
+
+`/apc/admin` has these pages:
+
+- **Dashboard**: leads, conversions, wishes, opens, a 14-day chart and the most popular shades.
+- **Leads**: search and filter, call or WhatsApp, set the status (New, Contacted, Converted, Not interested), add notes, and export to CSV. The CSV opens in Excel and shows Sinhala and Tamil correctly.
+- **Wishes**: read every wish and hide anything inappropriate from the public tree.
+
+To add an admin or reset a password: `php artisan admin:create email "Name" --generate` (needs SSH). It prints a new strong password once. Without SSH, create the admin on a local copy with that command, rebuild the zip, and import only the matching `insert into users` line from `schema.sql`.
+
+## Settings in `.env`
+
+- `WISH_COUNT_OFFSET`: a number added to the public "wishes painted" counter. Keep it at 0 for an honest count.
+- `APP_DEBUG` must stay `false` on the live site.
+
+The text of the consent checkbox is in `apc-app/config/wishes.php` (`consent_text`). It is saved with every lead. Have the client's legal team approve it before launch.
+
+## Troubleshooting
+
+- **500 error:** check `apc-app/storage/logs/laravel.log`. Usual causes are a wrong DB password, PHP older than 8.3, or a storage folder that isn't writable.
+- **"This page has expired" on the form:** the visitor left the page open for more than 2 hours. Refreshing fixes it. To change this, raise `SESSION_LIFETIME` in `.env`.
+- **CSS missing in the admin:** check that `public_html/apc/admin-assets/` was uploaded.

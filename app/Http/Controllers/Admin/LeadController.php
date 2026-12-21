@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Lead;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class LeadController extends Controller
+{
+    public function index(Request $request)
+    {
+        $leads = $this->filtered($request)->with('wish')->latest()->paginate(25)->withQueryString();
+
+        return view('admin.leads.index', ['leads' => $leads, 'filters' => $request->only(['q', 'status', 'interest', 'from', 'to'])]);
+    }
+
+    public function show(Lead $lead)
+    {
+        return view('admin.leads.show', ['lead' => $lead->load('wish')]);
+    }
+
+    public function update(Request $request, Lead $lead)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_keys(config('wishes.lead_statuses')))],
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $lead->update($data);
+
+        return back()->with('status', 'Lead updated.');
+    }
+
+    public function destroy(Lead $lead)
+    {
+        $lead->delete();
+
+        return redirect()->route('admin.leads.index')->with('status', 'Lead deleted.');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $query = $this->filtered($request)->latest();
+        $name = 'paint-a-wish-leads-'.now()->format('Y-m-d-His').'.csv';
+
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Sinhala/Tamil correctly
+            fputcsv($out, ['ID', 'Date', 'Name', 'Phone', 'Email', 'City', 'Interest', 'Status', 'Source', 'Wish', 'Notes', 'UTM source', 'UTM medium', 'UTM campaign', 'Consented at']);
+            $query->with('wish')->chunk(500, function ($leads) use ($out) {
+                foreach ($leads as $l) {
+                    fputcsv($out, [
+                        $l->id, $l->created_at->format('Y-m-d H:i'), $l->name, $l->phone, $l->email, $l->city,
+                        $l->interestLabel(), $l->statusLabel(), $l->source, $l->wish?->url(), $l->notes,
+                        $l->utm_source, $l->utm_medium, $l->utm_campaign, $l->consented_at?->format('Y-m-d H:i'),
+                    ]);
+                }
+            });
+            fclose($out);
+        }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function filtered(Request $request): Builder
+    {
+        return Lead::query()
+            ->when($request->filled('q'), function (Builder $q) use ($request) {
+                $term = '%'.trim($request->input('q')).'%';
+                $q->where(fn (Builder $w) => $w->where('name', 'like', $term)->orWhere('phone', 'like', $term)
+                    ->orWhere('email', 'like', $term)->orWhere('city', 'like', $term));
+            })
+            ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('interest'), fn (Builder $q) => $q->where('interest', $request->input('interest')))
+            ->when($request->filled('from'), fn (Builder $q) => $q->whereDate('created_at', '>=', $request->input('from')))
+            ->when($request->filled('to'), fn (Builder $q) => $q->whereDate('created_at', '<=', $request->input('to')));
+    }
+}
