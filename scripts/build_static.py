@@ -26,8 +26,8 @@ if ($w !== '' && strlen($w) < 4000) {
 }
 $cut = fn($v) => function_exists('mb_substr') ? mb_substr(trim((string)$v), 0, 24) : substr(trim((string)$v), 0, 24);
 $ogTitle = $wish ? '🎄 ' . $cut($wish['f'] ?? 'Someone') . ' painted a Christmas wish for ' . $cut($wish['t'] ?? 'you') . '!'
-                 : '🎄 Christmas Wishes from Asian Paints';
-$ogDesc  = $wish ? 'Tap to unwrap your wish, painted in a special Asian Paints colour.'
+                 : '🎄 Christmas Wishes from Asian Paints Causeway';
+$ogDesc  = $wish ? 'Tap to unwrap your wish, painted in a special Asian Paints Causeway colour.'
                  : 'Pick a colour, write a wish, and send it to someone you love.';
 $ogUrl   = $base . ($w !== '' ? '?w=' . $w : '');
 ?>'''

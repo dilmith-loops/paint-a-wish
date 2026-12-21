@@ -51,9 +51,9 @@ class AppController extends Controller
         $names = $wish ? ['from' => $wish->from_name, 'to' => $wish->to_name] : $legacy;
         $title = $names
             ? '🎄 '.$names['from'].' painted a Christmas wish for '.$names['to'].'!'
-            : '🎄 Christmas Wishes from Asian Paints';
+            : '🎄 Christmas Wishes from Asian Paints Causeway';
         $desc = $names
-            ? 'Tap to unwrap your wish, painted in a special Asian Paints colour.'
+            ? 'Tap to unwrap your wish, painted in a special Asian Paints Causeway colour.'
             : 'Pick a colour, write a wish, and send it to someone you love.';
         $pageUrl = $wish ? $wish->url() : ($legacy ? url('/').'?w='.$legacy['w'] : url('/'));
         $image = asset('og-image.jpg');
