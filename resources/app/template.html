@@ -1061,9 +1061,9 @@ const snow=(()=>{const cv=$('snow'),ctx=cv.getContext('2d');let flakes=[],W,H;
 
 /* ======= SOUND (Web Audio, no files) ======= */
 let AC;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
-function bell(f,t,dur=1.2,vol=.12){const a=ac();[1,2.76,5.4].forEach((m,j)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;
+function bell(f,t,dur=1.2,vol=.12,out){const a=ac();out=out||a.destination;[1,2.76,5.4].forEach((m,j)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol/(j*2.5+1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur/(j+1));
-  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur);});}
+  o.connect(g).connect(out);o.start(t);o.stop(t+dur);});}
 const sound={
   roll(ms){try{const a=ac(),len=a.sampleRate*ms/1000,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<len;i++){const seg=(i/a.sampleRate*1000)%650/650;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*seg)*.5;}
@@ -1076,12 +1076,20 @@ const sound={
 const music=(()=>{const N={D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33};
   const S=[['D4',1],['G4',1],['G4',.5],['A4',.5],['G4',.5],['F#4',.5],['E4',1],['E4',1],['E4',1],['A4',1],['A4',.5],['B4',.5],['A4',.5],['G4',.5],
     ['F#4',1],['D4',1],['D4',1],['B4',1],['B4',.5],['C5',.5],['B4',.5],['A4',.5],['G4',1],['E4',1],['D4',.5],['D4',.5],['E4',1],['A4',1],['F#4',1],['G4',2],[null,1]];
-  let on=false,timer=null;const beat=.42;
-  function play(){if(!on)return;const a=ac();let t=a.currentTime+.05;
-    S.forEach(([n,d])=>{if(n){bell(N[n]*2,t,1.6,.05);bell(N[n],t,1.2,.025);}t+=d*beat;});
-    timer=setTimeout(play,(t-a.currentTime)*1000);}
-  return{start(){if(on)return;on=true;$('musicBtn').classList.add('on');try{ac().resume();}catch(e){}play();},
-         stop(){on=false;clearTimeout(timer);$('musicBtn').classList.remove('on');},
+  /* Notes are queued ~1.5s ahead into their own gain node, so stopping
+     cuts the sound at once instead of letting a queued song play out. */
+  let on=false,timer=null,bus=null,idx=0,next=0,hidden=false;const beat=.42,AHEAD=1.5;
+  function pump(){if(!on||hidden)return;const a=ac();if(next<a.currentTime)next=a.currentTime+.05;
+    while(next<a.currentTime+AHEAD){const[n,d]=S[idx];if(n){bell(N[n]*2,next,1.6,.05,bus);bell(N[n],next,1.2,.025,bus);}
+      next+=d*beat;idx=(idx+1)%S.length;}
+    timer=setTimeout(pump,250);}
+  function silence(){clearTimeout(timer);timer=null;if(bus){const a=ac(),g=bus;bus=null;
+    try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(g.gain.value,a.currentTime);g.gain.linearRampToValueAtTime(0,a.currentTime+.08);
+      setTimeout(()=>{try{g.disconnect();}catch(e){}},150);}catch(e){}}}
+  function resume(){const a=ac();try{a.resume();}catch(e){}bus=a.createGain();bus.connect(a.destination);next=0;pump();}
+  document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(!on)return;hidden?silence():resume();});
+  return{start(){if(on)return;on=true;$('musicBtn').classList.add('on');idx=0;try{resume();}catch(e){}},
+         stop(){on=false;$('musicBtn').classList.remove('on');silence();},
          toggle(){on?this.stop():this.start();}};
 })();
 
