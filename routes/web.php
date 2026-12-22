@@ -35,6 +35,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('wishes/{wish}/toggle', [Admin\WishController::class, 'toggle'])->name('wishes.toggle');
         Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
         Route::put('settings', [Admin\SettingsController::class, 'update']);
+        Route::resource('users', Admin\UserController::class)->except('show');
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
     });
 });

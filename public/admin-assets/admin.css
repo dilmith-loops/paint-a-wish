@@ -114,3 +114,31 @@ form.filters .dt input:focus{outline:0}
 .set-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:20px 0 12px}
 .set-facts dt{color:#6b7280}.set-facts dd{margin:0;font-weight:700}
 .small{font-size:13px;margin-top:14px}
+/* v4: admins */
+.flash.bad{background:#fde4e7;color:#a50e27}
+.pill.you{background:#eef3ef;color:#1d4d36;margin-left:6px}
+.avatar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f1b52b;color:#3b2a06;font-weight:800;font-size:12px;margin-right:9px;vertical-align:middle}
+form.inline{display:inline;margin-left:6px}
+.btn.danger{color:#a50e27;border-color:#f0c4cb}
+.pw-once{padding:18px 20px;margin-bottom:16px;border:2px solid #f1b52b}
+.pw-once h2{margin:0 0 4px;font-size:16px}
+.pw-row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pw-row code{font-size:18px;font-weight:700;background:#f6f3ee;border:1px dashed #d8d3ca;border-radius:8px;padding:8px 12px;letter-spacing:.5px;user-select:all}
+.user-form{max-width:560px}
+.user-form > input,.pw-typed input,.pw-current input{display:block;width:100%;max-width:420px;padding:10px 12px;font-size:15px;border:1px solid #d8d3ca;border-radius:8px;box-sizing:border-box}
+.pw-typed input{margin-top:8px}
+.pw-modes{border:0;padding:0;margin:20px 0 0}
+.pw-modes legend{font-weight:700;margin-bottom:6px;padding:0}
+.pw-modes label.opt{display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0}
+.pw-modes [hidden]{display:none!important}
+.user-form .set-row{margin-top:22px}
+/* Phones: keep every page inside the screen; wide tables scroll inside their card */
+.shell{grid-template-columns:230px minmax(0,1fr)}
+main{min-width:0;box-sizing:border-box}
+@media(max-width:1000px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  main{padding:20px 16px 32px}
+  .top{flex-wrap:wrap;gap:12px}
+  .g4,.grid{min-width:0}
+}
+@media(max-width:560px){.g4{grid-template-columns:1fr}}
