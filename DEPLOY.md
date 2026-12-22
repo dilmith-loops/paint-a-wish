@@ -27,11 +27,21 @@ The `apc-app` folder must sit two levels above `public_html/apc`. If you use a d
 6. **Permissions.** `apc-app/storage` and `apc-app/bootstrap/cache` must be writable (755 is usually enough on cPanel).
 7. **Sign in** at `https://your-domain/apc/admin/login` with the admin email and password you were given. There is no public sign-up page.
 
+## Updating with a new zip
+
+1. Extract the new zip over the old files. Keep your existing `apc-app/.env`.
+2. If the zip has a new `upgrade-*.sql` you haven't imported yet, import it in phpMyAdmin.
+3. **Clear the saved caches. Without this, admin pages can show "500 Server Error".** In cPanel → Terminal:
+   ```
+   cd ~/apc-app && php artisan optimize:clear && php artisan optimize
+   ```
+   No Terminal? In File Manager, delete the `.php` files inside `apc-app/bootstrap/cache/` (keep the folder).
+
 ## Check that it works
 
 - `https://your-domain/apc/` shows the landing page. The counter shows the real number of wishes.
 - Paint a wish. The share link looks like `…/apc/w/AbC123xYz0`.
-- Tap the Safe Painting Service card on the send screen, submit the form, and the lead appears in **Admin → Leads**.
+- On a wish's reveal screen, tap "Love this colour? Book a free site visit", submit the form, and the lead appears in **Admin → Leads**.
 - Paste a wish link into WhatsApp. The preview should say "*Name* painted a Christmas wish for *Name*!"
 
 ## Admin panel
@@ -41,6 +51,8 @@ The `apc-app` folder must sit two levels above `public_html/apc`. If you use a d
 - **Dashboard**: leads, conversions, wishes, opens, a 14-day chart and the most popular shades.
 - **Leads**: search and filter, call or WhatsApp, set the status (New, Contacted, Converted, Not interested), add notes, and export to CSV. The CSV opens in Excel and shows Sinhala and Tamil correctly.
 - **Wishes**: read every wish and hide anything inappropriate from the public tree.
+- **Settings**: set the wish counter shown on the home page.
+- **Admins**: add and remove admins, reset passwords, change your own.
 
 To add an admin or reset a password: `php artisan admin:create email "Name" --generate` (needs SSH). It prints a new strong password once. Without SSH, create the admin on a local copy with that command, rebuild the zip, and import only the matching `insert into users` line from `schema.sql`.
 
