@@ -683,7 +683,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
     </div>
     <div class="reveal-actions" id="ractions">
       <button type="button" class="btn primary" id="backBtn" onclick="paintBack()">🎨&nbsp; Paint a wish back</button>
-      <div class="row"><button type="button" class="btn ghost" onclick="replay()">↻ Replay</button><button type="button" class="btn ghost" onclick="openTree()">🎄 Wish Tree</button></div>
+      <div class="row"><button type="button" class="btn ghost" onclick="replay()">↻ Replay</button><button type="button" class="btn ghost" onclick="shareReveal()">📤 Share</button><button type="button" class="btn ghost" onclick="openTree()">🎄 Tree</button></div>
       <a class="book" href="https://www.asianpaintscauseway.com/content/ap/sl/en/home.html" target="_blank" rel="noopener" onclick="return openLead('reveal')">Love this colour? Book a free site visit →</a>
     </div>
   </section>
@@ -878,19 +878,111 @@ async function makeWish(){
   $('fileNote').hidden = location.protocol!=='file:';
   if($('fTree').checked){const l=myWishes();l.push({s:w.s,ts:Date.now(),id:lastWishId});localStorage.setItem('apWishes',JSON.stringify(l));justAdded=true;}
   revealWish = w; sound.chime();
-  go('s-send');
+  go('s-send');prepPicture('send',senderWish(),'teaser','christmas-wish.jpg');
 }
 const shareText = ()=>`🎄 ${state.from} painted a Christmas wish for you, ${state.to}! Unwrap it here: ${currentLink}`;
+const HOME_URL = ()=>(API&&API.home)||location.href.split(/[?#]/)[0];
 function openShare(url){
   const touch=matchMedia('(pointer:coarse)').matches;
   if(touch) location.href=url;                                       // phones: hand straight to the app, no pop-up blocker
   else if(!window.open(url,'_blank','noopener')) location.href=url;  // desktop: new tab (fallback if blocked)
 }
-// api.whatsapp.com keeps emoji intact (wa.me's redirect garbles them)
-function shareWA(){openShare('https://api.whatsapp.com/send?text='+encodeURIComponent(shareText()));}
-// Facebook only takes a link (no pre-filled text); the post shows the personalised preview card
-function shareFB(){openShare('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(currentLink));}
-function nativeShare(){if(navigator.share)navigator.share({title:'A Christmas wish for you',text:shareText()}).catch(()=>{});else copyLink();}
+
+/* ======= SHARE PICTURE: the wish's colour on the room wall, as a 1080×1350 post image =======
+   mode 'teaser' (sender): names only, so the message stays a surprise. mode 'full' (recipient): the whole wish. */
+const LOGO_IMG=new Image();LOGO_IMG.src="{{LOGO}}";
+const imgReady=im=>im.complete&&im.naturalWidth?Promise.resolve():new Promise(r=>{im.onload=r;im.onerror=r;});
+function wrapLines(x,text,maxW){const out=[];text.split('\n').forEach(par=>{let line='';
+  par.split(/(\s+)/).forEach(tok=>{const t=line+tok;if(x.measureText(t.trim()).width>maxW&&line.trim()){out.push(line.trim());line=tok.trimStart();}else line=t;});
+  if(line.trim())out.push(line.trim());});return out;}
+function fitText(x,text,font,startPx,minPx,maxW,maxLines){
+  for(let px=startPx;px>=minPx;px-=2){x.font=font(px);const l=wrapLines(x,text,maxW);if(l.length<=maxLines)return{px,lines:l};}
+  x.font=font(minPx);return{px:minPx,lines:wrapLines(x,text,maxW).slice(0,maxLines)};}
+async function makeShareImage(w,mode){
+  const s=shadeOf(w.s),tc=textOn(s.c),W=1080,H=1350;
+  await room.ready;await imgReady(LOGO_IMG);
+  const hand=t=>/[\u0B80-\u0BFF]/.test(t)?"'Kavivanar','Caveat'":/[\u0D80-\u0DFF]/.test(t)?"'Abhaya Libre','Noto Sans Sinhala'":"'Caveat'";
+  if(document.fonts){try{await Promise.all(['64px "Great Vibes"','700 60px Caveat','600 50px "Playfair Display"','600 30px Nunito','600 60px "Abhaya Libre"','60px Kavivanar'].map(f=>document.fonts.load(f,'Aa இස')));}catch(e){}}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  // painted room, cropped to cover like the reveal screen
+  const tint=tintLayer(s.c),sc=Math.max(W/660,H/815),dw=660*sc,dh=815*sc,dx=(W-dw)/2,dy=(H-dh)/2;
+  x.drawImage(room.img,dx,dy,dw,dh);x.drawImage(tint,dx,dy,dw,dh);
+  x.fillStyle=tc;x.textBaseline='alphabetic';x.shadowColor=tc==='#FFFFFF'?'rgba(0,0,0,.35)':'rgba(255,255,255,.35)';x.shadowBlur=6;x.shadowOffsetY=2;
+  const L=90,maxW=W-2*L;let y;
+  if(mode==='full'){
+    x.textAlign='left';y=200;
+    const to=`Dear ${w.t},`;x.font=`700 64px ${hand(to)},cursive`;x.fillText(to,L,y);y+=40;
+    const body=w.m,f=fitText(x,body,px=>`700 ${px}px ${hand(body)},cursive`,86,44,maxW,6);
+    f.lines.forEach(l=>{y+=f.px*1.22;x.fillText(l,L,y);});
+    y+=96;const from=`With love, ${w.f} ❤️`;x.font=`700 60px ${hand(from)},cursive`;x.fillText(from,L,y);
+  }else{
+    x.textAlign='center';
+    x.font=`128px 'Great Vibes',cursive`;x.fillText('Merry Christmas!',W/2,260);
+    const line=`${w.f} painted a Christmas wish for ${w.t}`,f=fitText(x,line,px=>`600 ${px}px 'Playfair Display',serif`,64,40,maxW,3);
+    y=370;f.lines.forEach(l=>{x.fillText(l,W/2,y);y+=f.px*1.25;});
+    x.shadowBlur=0;x.font='150px serif';x.fillText('🎁',W/2,y+150);
+    x.font=`600 40px Nunito,sans-serif`;x.fillText('Tap the link to unwrap it',W/2,y+250);
+  }
+  x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+  // shade card (bottom left)
+  const sub=`Asian Paints Causeway · ${s.code}`;x.font=`600 26px Nunito,sans-serif`;const subW=x.measureText(sub).width;
+  x.font=`800 38px Nunito,sans-serif`;const nameW=Math.min(x.measureText(s.n).width,560);
+  const cx=48,cy=H-210,cw=Math.max(subW,nameW)+152+30,ch=150;
+  x.fillStyle='rgba(0,0,0,.22)';roundRect(x,cx+4,cy+8,cw,ch,16);x.fill();
+  x.fillStyle='#fff';roundRect(x,cx,cy,cw,ch,16);x.fill();
+  x.fillStyle=s.c;roundRect(x,cx+16,cy+16,118,118,8);x.fill();
+  x.fillStyle='#2A2522';x.textAlign='left';x.font=`800 38px Nunito,sans-serif`;
+  const nm=fitText(x,s.n,px=>`800 ${px}px Nunito,sans-serif`,38,24,cw-182,1);x.fillText(nm.lines[0],cx+152,cy+68);
+  x.fillStyle='#8B8178';x.font=`600 26px Nunito,sans-serif`;x.fillText(sub,cx+152,cy+110);
+  // logo tab (bottom right)
+  const lw=330,lh=lw*LOGO_IMG.naturalHeight/(LOGO_IMG.naturalWidth||1)||110;
+  x.fillStyle='#fff';roundRect(x,W-lw-36,H-lh-70,lw+36,lh+40,22);x.fill();
+  if(LOGO_IMG.naturalWidth)x.drawImage(LOGO_IMG,W-lw-18,H-lh-50,lw,lh);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+}
+function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+
+function copyCaption(text){try{return navigator.clipboard.writeText(text).then(()=>true,()=>false);}catch(e){return Promise.resolve(false);}}
+/* Pictures are drawn ahead of time (when the screen opens), because iPhone Safari only opens the
+   share sheet straight from a tap: there is no time to draw the picture after the tap. */
+const sharePics={};
+function prepPicture(key,w,mode,name){
+  if(!navigator.canShare)return;
+  sharePics[key]={file:null};
+  makeShareImage(w,mode).then(b=>{const f=new File([b],name,{type:'image/jpeg'});if(navigator.canShare({files:[f]}))sharePics[key].file=f;}).catch(()=>{});}
+/* Share picture + caption through the phone's share sheet. WhatsApp keeps the caption; Facebook drops it,
+   so it is always copied too. Returns false when there is no picture to share, so the caller falls back to a link. */
+function sharePicture(key,caption){
+  const f=sharePics[key]&&sharePics[key].file;if(!f)return false;
+  navigator.share({files:[f],text:caption}).catch(()=>{});return true;}
+const senderWish=()=>({t:state.to,m:state.msg,f:state.from,s:state.shade?state.shade.code:PICKS[0].code});
+function shareWA(){
+  const cap=shareText();copyCaption(cap);
+  if(sharePicture('send',cap))return;
+  openShare('https://api.whatsapp.com/send?text='+encodeURIComponent(cap)); // api.whatsapp.com keeps emoji intact
+}
+// Facebook never accepts pre-filled post text (its policy), so the caption is copied for the user to paste
+function shareFB(){
+  const cap=shareText();
+  copyCaption(cap).then(ok=>toast(ok?'Caption copied ✓ Paste it into your post':'Add a caption to your post'));
+  if(matchMedia('(pointer:coarse)').matches&&sharePicture('send',cap))return;
+  setTimeout(()=>openShare('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(currentLink)),900);
+}
+function nativeShare(){
+  const cap=shareText();
+  if(sharePicture('send',cap))return;
+  if(navigator.share)navigator.share({title:'A Christmas wish for you',text:cap}).catch(()=>{});else copyLink();}
+/* recipient: share the whole painted wish, with a link for others to paint their own */
+function revealCaption(w){const s=shadeOf(w.s);
+  return `🎄 ${w.f} painted me a Christmas wish in ${s.n} (Asian Paints Causeway ${s.code})! Paint a wish for someone you love: ${HOME_URL()}`;}
+function shareReveal(){
+  const w=revealWish;if(!w)return;const cap=revealCaption(w);
+  copyCaption(cap);
+  if(sharePicture('reveal',cap))return;
+  // computer / no picture sharing: save the picture and copy the caption
+  makeShareImage(w,'full').then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-christmas-wish.jpg';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Picture saved, caption copied ✓');}).catch(()=>toast('Sorry, sharing is not available here'));
+}
 function copyLink(){navigator.clipboard?.writeText(currentLink).then(()=>toast('Link copied ✓'),()=>toast('Copy failed. Select the link manually.'));}
 let previewMode=false;
 function previewReveal(){previewMode=true;openGift(revealWish);}
@@ -940,7 +1032,7 @@ async function startReveal(w){
   $('slSw').style.background=s.c;$('slName').textContent=s.n;$('slCode').textContent=`asianpaints · ${s.code}`;
   $('rollerHead').setAttribute('fill',s.c);
   $('backBtn').innerHTML=previewMode?'←&nbsp; Back to sending':'🎨&nbsp; Paint a wish back';
-  pineGarland($('garland'));
+  pineGarland($('garland'));if(!previewMode)prepPicture('reveal',w,'full','my-christmas-wish.jpg');
   requestAnimationFrame(()=>paintWall(s.c,()=>{stage.classList.add('done');setTimeout(()=>$('ractions').classList.add('show'),1200);}));
 }
 function fitWish(){const m=$('msg'),b=$('mBody'),max=$('stage').clientHeight*.46,big=b.classList.contains('si')?37:b.classList.contains('ta')?27:31;
