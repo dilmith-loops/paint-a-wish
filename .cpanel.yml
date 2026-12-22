@@ -1,0 +1,6 @@
+---
+# cPanel runs these tasks after every push to the cPanel repository
+# (Git Version Control). See scripts/cpanel_deploy.sh for what it does.
+deployment:
+  tasks:
+    - /bin/bash scripts/cpanel_deploy.sh

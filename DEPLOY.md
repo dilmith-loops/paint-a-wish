@@ -56,3 +56,30 @@ The text of the consent checkbox is in `apc-app/config/wishes.php` (`consent_tex
 - **500 error:** check `apc-app/storage/logs/laravel.log`. Usual causes are a wrong DB password, PHP older than 8.3, or a storage folder that isn't writable.
 - **"This page has expired" on the form:** the visitor left the page open for more than 2 hours. Refreshing fixes it. To change this, raise `SESSION_LIFETIME` in `.env`.
 - **CSS missing in the admin:** check that `public_html/apc/admin-assets/` was uploaded.
+
+## Deploy with `git push` (cPanel Git Version Control)
+
+Once set up, every `git push cpanel main` deploys the site. cPanel runs `.cpanel.yml`, which runs
+`scripts/cpanel_deploy.sh`. That script:
+
+1. copies the app to `~/apc-app` (keeps `.env`, `storage/` and `vendor/`),
+2. runs `composer install --no-dev` (downloads Composer to `~/bin` if the server has none),
+3. runs `php artisan migrate --force` (new tables and columns are added automatically),
+4. updates `~/public_html/apc` (index.php, .htaccess with HTTPS redirect, admin CSS, images),
+5. caches config, routes and views.
+
+**One-time setup on cPanel**
+1. *Git Version Control* → *Create*. Turn **off** "Clone a Repository". Repository Path: `repositories/paint-a-wish`. Name: `paint-a-wish`.
+2. *SSH Access* → *Manage SSH Keys* → *Import Key*: paste the public key from your computer, then *Manage* → *Authorize*.
+3. On your computer: `git remote add cpanel ssh://CPANELUSER@SERVER:PORT/home/CPANELUSER/repositories/paint-a-wish`
+   then `git push cpanel main`.
+4. The first deploy creates `~/apc-app/.env` and stops. In *File Manager* (show hidden files), fill in
+   `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, then push again (or *Git Version Control* → *Manage* → *Pull or Deploy* → *Deploy HEAD Commit*).
+5. Create the admin once: import only the `insert into users` line from `schema.sql`, or over SSH run
+   `cd ~/apc-app && php artisan admin:create you@example.com "Name" --generate`.
+
+If the server's `php` command is older than 8.3, create `~/.apc-deploy` containing for example
+`PHP_BIN=/opt/cpanel/ea-php84/root/usr/bin/php`. Deploy logs: *Git Version Control* → *Manage* → *Pull or Deploy*.
+
+**No SSH on the hosting plan?** Create the cPanel repository by *cloning* `https://github.com/dilmith-loops/paint-a-wish.git`
+instead. After each push to GitHub, click *Update from Remote* then *Deploy HEAD Commit*.
