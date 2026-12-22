@@ -71,8 +71,21 @@ The text of the consent checkbox is in `apc-app/config/wishes.php` (`consent_tex
 
 ## Deploy with `git push` (cPanel Git Version Control)
 
-Once set up, every `git push cpanel main` deploys the site. cPanel runs `.cpanel.yml`, which runs
-`scripts/cpanel_deploy.sh`. That script:
+cPanel runs `.cpanel.yml` on every deploy, which runs `scripts/cpanel_deploy.sh`. The script works with two layouts.
+
+**In place (the live UAT site).** The repository is cloned straight into the site folder,
+`~/uat.loopsintegrated.co/apc`, and that folder has its own `.env`. Each deploy then:
+
+1. runs `composer install --no-dev`,
+2. runs `php artisan migrate --force`,
+3. clears and rebuilds the config, route and view caches (skipping this is what caused the admin "500 Server Error").
+
+To deploy: push to GitHub, then in cPanel open *Git Version Control* → *Manage* → *Pull or Deploy*,
+click **Update from Remote**, then **Deploy HEAD Commit**. The log on that page shows each step.
+
+**Separate (recommended for production).** The repository lives outside the website, for example
+`~/repositories/paint-a-wish`, so code and `.env` are never inside the web folder. Every `git push cpanel main` deploys,
+and the script:
 
 1. copies the app to `~/apc-app` (keeps `.env`, `storage/` and `vendor/`),
 2. runs `composer install --no-dev` (downloads Composer to `~/bin` if the server has none),

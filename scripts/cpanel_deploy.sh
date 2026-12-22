@@ -1,10 +1,15 @@
 #!/bin/bash
 # Deploys this repository on a cPanel server. cPanel runs it from the repository
-# folder after each push (see .cpanel.yml). It can also be run by hand over SSH:
-#   cd ~/repositories/paint-a-wish && bash scripts/cpanel_deploy.sh
+# folder after each pull or push (see .cpanel.yml). It can also be run by hand over SSH:
+#   cd <repository folder> && bash scripts/cpanel_deploy.sh
 #
-#   ~/apc-app            the Laravel app (outside public_html, so code and .env are never web-served)
-#   ~/public_html/apc    the public folder (index.php, admin CSS, images)
+# Two layouts:
+#  In place   the repository folder IS the running app (it has its own .env), e.g. cloned straight into
+#             ~/uat.loopsintegrated.co/apc. The script installs packages, updates the database and
+#             refreshes the caches there. Nothing is copied anywhere else.
+#  Separate   the repository lives elsewhere (e.g. ~/repositories/paint-a-wish) and the script copies:
+#             ~/apc-app            the Laravel app (outside public_html, so code and .env are never web-served)
+#             ~/public_html/apc    the public folder (index.php, admin CSS, images)
 #
 # Never overwrites: apc-app/.env, apc-app/storage (logs, sessions), apc-app/vendor (rebuilt by Composer).
 # Override the folders or PHP binary in ~/.apc-deploy (e.g. PHP_BIN=/opt/cpanel/ea-php84/root/usr/bin/php).
@@ -14,21 +19,17 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 APP=${APP_DIR:-$HOME/apc-app}
 WEB=${WEB_DIR:-$HOME/public_html/apc}
 APP_URL_DEFAULT=${APP_URL_DEFAULT:-https://uat.loopsintegrated.co/apc}
-PHP=${PHP_BIN:-php}
 log(){ echo "[deploy $(date '+%H:%M:%S')] $*"; }
+php_ok(){ [ -x "$(command -v "$1" 2>/dev/null)" ] && "$1" -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' 2>/dev/null; }
+# cPanel's default "php" in a deploy task can be older than the site's PHP: pick the first new enough one.
+if [ -n "${PHP_BIN:-}" ]; then PHP=$PHP_BIN; else
+  PHP=php
+  for c in php /opt/cpanel/ea-php85/root/usr/bin/php /opt/cpanel/ea-php84/root/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php /usr/local/bin/php; do
+    if php_ok "$c"; then PHP=$c; break; fi; done
+fi
 
 "$PHP" -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' || {
   log "ERROR: $("$PHP" -r 'echo PHP_VERSION;') is too old (Laravel needs PHP 8.3+). Set PHP_BIN in ~/.apc-deploy, e.g. /opt/cpanel/ea-php84/root/usr/bin/php"; exit 1; }
-
-log "Copying app to $APP"
-mkdir -p "$APP"
-rsync -a --delete "$REPO/" "$APP/" \
-  --exclude /.git --exclude /.env --exclude /vendor --exclude /node_modules --exclude /storage \
-  --exclude /public --exclude /scripts --exclude /tests --exclude /resources/app/assets --exclude /resources/app/template.html \
-  --exclude /.cpanel.yml --exclude /DEPLOY.md --exclude /CLAUDE.md --exclude /AGENTS.md --exclude '/database/*.sqlite' \
-  --exclude '/bootstrap/cache/*.php' --exclude /.claude --exclude /.boost --exclude /.mcp.json
-for d in storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; do
-  mkdir -p "$APP/$d"; done
 
 # Composer: the server's own, cPanel's, or a local copy downloaded once
 COMPOSER=$(command -v composer || true)
@@ -41,6 +42,33 @@ if [ -z "$COMPOSER" ]; then
   fi
   COMPOSER="$PHP $HOME/bin/composer.phar"
 fi
+
+# ---------- In place: this folder is the live app ----------
+if [ -f "$REPO/.env" ] && [ -z "${APP_DIR:-}" ]; then
+  log "In-place deploy in $REPO (PHP $("$PHP" -r 'echo PHP_VERSION;'))"
+  for d in storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; do
+    mkdir -p "$REPO/$d"; done
+  log "Installing PHP packages"
+  (cd "$REPO" && COMPOSER_ALLOW_SUPERUSER=1 $COMPOSER install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet)
+  log "Updating the database"
+  (cd "$REPO" && "$PHP" artisan migrate --force --no-interaction)
+  log "Refreshing config, route and view caches"
+  (cd "$REPO" && "$PHP" artisan optimize:clear --no-interaction >/dev/null && "$PHP" artisan optimize --no-interaction >/dev/null)
+  log "Done: $(cd "$REPO" && "$PHP" artisan about --only=environment 2>/dev/null | grep -i 'url' | head -1 | xargs)"
+  exit 0
+fi
+
+# ---------- Separate: copy the app out of the repository ----------
+log "Copying app to $APP"
+mkdir -p "$APP"
+rsync -a --delete "$REPO/" "$APP/" \
+  --exclude /.git --exclude /.env --exclude /vendor --exclude /node_modules --exclude /storage \
+  --exclude /public --exclude /scripts --exclude /tests --exclude /resources/app/assets --exclude /resources/app/template.html \
+  --exclude /.cpanel.yml --exclude /DEPLOY.md --exclude /CLAUDE.md --exclude /AGENTS.md --exclude '/database/*.sqlite' \
+  --exclude '/bootstrap/cache/*.php' --exclude /.claude --exclude /.boost --exclude /.mcp.json
+for d in storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; do
+  mkdir -p "$APP/$d"; done
+
 log "Installing PHP packages"
 (cd "$APP" && COMPOSER_ALLOW_SUPERUSER=1 $COMPOSER install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet)
 
@@ -78,5 +106,5 @@ $h .= "\n<IfModule mod_headers.c>\n  Header always set X-Content-Type-Options \"
 file_put_contents("$web/.htaccess", $h);'
 
 log "Caching config, routes and views"
-(cd "$APP" && "$PHP" artisan optimize --no-interaction >/dev/null)
+(cd "$APP" && "$PHP" artisan optimize:clear --no-interaction >/dev/null && "$PHP" artisan optimize --no-interaction >/dev/null)
 log "Done: $(cd "$APP" && "$PHP" artisan about --only=environment 2>/dev/null | grep -i 'url' | head -1 | xargs)"
