@@ -436,21 +436,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
   .screen:not(.active),.screen:not(.active) *{pointer-events:none!important}
   #snow{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .6s}
   /* contact bottom sheet (shown before painting, backend only) */
-  .sheet-bg{position:absolute;inset:0;z-index:30;background:rgba(4,14,10,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
-  .sheet-bg.open{opacity:1;pointer-events:auto}
-  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;max-height:92%;overflow-y:auto;padding:12px 22px calc(22px + env(safe-area-inset-bottom));
-    border-radius:24px 24px 0 0;background:linear-gradient(180deg,var(--pine3),var(--pine) 70%);border-top:1px solid rgba(232,184,74,.45);
-    box-shadow:0 -18px 40px rgba(0,0,0,.5);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.25,1);visibility:hidden}
-  .sheet.open{transform:none;visibility:visible}
-  .sheet .grab-zone{margin:-12px -22px 2px;padding:12px 0 16px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-  .sheet .grab-zone:active{cursor:grabbing}
-  .sheet .grab{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.32);margin:0 auto;transition:background .2s,width .2s}
-  .sheet .grab-zone:hover .grab,.sheet.dragging .grab{background:rgba(255,255,255,.6);width:52px}
-  .sheet.dragging{transition:none}
-  .sheet .x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;cursor:pointer}
-  .sheet h3{font:700 22px var(--sans);margin:0 0 4px;color:#fff}
-  .sheet .sub{margin:0 0 16px}
-  .sheet .req{color:var(--gold-lt)}
   .toast{pointer-events:none;position:absolute;left:50%;bottom:30px;transform:translate(-50%,30px);background:#fff;color:var(--ink);padding:10px 16px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;z-index:20;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.3)}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .fine{font-size:9.5px;color:rgba(255,255,255,.35);text-align:center;margin-top:12px;letter-spacing:.3px}
@@ -524,7 +509,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
     </div>
     <div class="stats"><b id="homeCount"></b> <span id="homeCountTxt">wishes painted across Sri Lanka</span>
       <svg class="swoosh" viewBox="0 0 150 10"><path d="M2 8C40 2 100 0 148 4" stroke="#E8B84A" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
-    <button type="button" class="btn brush" onclick="startPainting()">
+    <button type="button" class="btn brush" onclick="newWish()">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z" fill="rgba(255,255,255,.95)" stroke="#fff"/><path d="M14 6l4 4" stroke="#c8202f"/></svg>
       <span>Paint a Christmas Wish</span><span class="arr">→</span></button>
     <div class="how">
@@ -726,21 +711,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
     <button type="button" class="btn primary" onclick="newWish()">🎨&nbsp; Paint another wish</button>
   </section>
 
-  <div class="sheet-bg" id="sheetBg" onclick="closeContact()"></div>
-  <div class="sheet" id="contactSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="grab-zone" id="sheetGrab" role="button" tabindex="0" aria-label="Drag down or tap to close"><div class="grab"></div></div>
-    <button type="button" class="x" onclick="closeContact()" aria-label="Close">×</button>
-    <h3 id="sheetTitle">Before you paint 🎄</h3>
-    <p class="sub">Tell us how to reach you. Your number is never shown with your wish.</p>
-    <form onsubmit="submitContact(event)" novalidate>
-      <div class="field"><label>Mobile number <span class="req">Required</span></label><input id="cPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="07X XXX XXXX" required></div>
-      <div class="field"><label>Email <span>Optional</span></label><input id="cEmail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="you@example.com"></div>
-      <input class="hp" id="cWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="consent"><input type="checkbox" id="cConsent"><span id="cConsentTxt"></span></label>
-      <div class="lead-err" id="cErr" role="alert"></div>
-      <button type="submit" class="btn primary" id="cSubmit">Continue to paint 🎨</button>
-    </form>
-  </div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -2351,7 +2321,6 @@ document.fonts&&document.fonts.ready.then(()=>{if($('s-reveal').classList.contai
 function replay(){startReveal(revealWish);}
 function paintBack(){
   if(previewMode){previewMode=false;go('s-send');return;}            // sender previewing: just go back
-  if(needContact())return openContact(paintBackNow,'reveal');       // ask for phone/email first
   paintBackNow();}
 function paintBackNow(){
   const w=revealWish;resetForm();
@@ -2550,45 +2519,13 @@ function showCount(n){const z=n<1;$('homeCount').textContent=z?'':n.toLocaleStri
   $('homeCountTxt').textContent=z?'✨ Be the first to paint a wish this Christmas':(n===1?'wish painted across Sri Lanka':'wishes painted across Sri Lanka');
   $('treeCountTxt').textContent=z?'Be the first to paint a wish!':(n===1?'wish painted so far':'wishes painted so far');}
 
-/* ======= CONTACT SHEET (backend only): phone required, email optional ======= */
 const phoneOk=p=>/^(?:\+?94|0094|0)?7\d{8}$/.test(p);
-let afterContact=newWish,contactSrc='home';
-const needContact=()=>!!API&&!sessionStorage.getItem('apContact');
-function startPainting(){if(!needContact())return newWish();openContact(newWish,'home');}
-function openContact(next,src){afterContact=next||newWish;contactSrc=src||'home';$('cErr').textContent='';$('sheetBg').classList.add('open');$('contactSheet').classList.add('open');setTimeout(()=>$('cPhone').focus(),350);}
-function closeContact(){$('sheetBg').classList.remove('open');$('contactSheet').classList.remove('open');document.activeElement&&document.activeElement.blur();}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('contactSheet').classList.contains('open'))closeContact();});
-// drag the handle down to close the sheet (tap it to close too)
-(function sheetDrag(){const g=$('sheetGrab'),sh=$('contactSheet'),bg=$('sheetBg');let y0=null,dy=0,t0=0;
-  const end=cancel=>{if(y0===null)return;const v=dy/Math.max(1,performance.now()-t0);y0=null;sh.classList.remove('dragging');bg.style.transition='';
-    sh.style.transform='';bg.style.opacity='';
-    if(cancel===true)return;if(dy<6||dy>90||v>.6)closeContact();};                         // tap, long pull or quick flick closes; otherwise it springs back
-  g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;t0=performance.now();g.setPointerCapture(e.pointerId);sh.classList.add('dragging');bg.style.transition='none';});
-  g.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`;bg.style.opacity=Math.max(.15,1-dy/420);});
-  g.addEventListener('pointerup',()=>end());g.addEventListener('pointercancel',()=>end(true));
-  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeContact();}});})();
-async function submitContact(ev){ev.preventDefault();const err=$('cErr'),b=$('cSubmit');err.textContent='';
-  const phone=$('cPhone').value.replace(/[\s-]/g,''),email=$('cEmail').value.trim();
-  if(!phone)return err.textContent='Please enter your mobile number.';
-  if(!phoneOk(phone))return err.textContent='Please enter a valid Sri Lankan mobile number, e.g. 077 123 4567.';
-  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent='That email doesn\'t look right. You can also leave it empty.';
-  if(!$('cConsent').checked)return err.textContent='Please tick the box so we can contact you.';
-  b.disabled=true;b.textContent='Saving…';
-  try{await apiCall('contact',{phone,email:email||null,consent:true,source:contactSrc,website:$('cWebsite').value,...utm()});done();}
-  catch(e){const f=e.data&&e.data.errors;
-    if(f)err.textContent=Object.values(f)[0][0];
-    else if(e.status===419)err.textContent='This page has expired. Please refresh and try again.';
-    else done();}                                                     // server unreachable: don't stop them painting
-  finally{b.disabled=false;b.textContent='Continue to paint 🎨';}
-  function done(){sessionStorage.setItem('apContact','1');sessionStorage.setItem('apPhone',phone);if(email)sessionStorage.setItem('apEmail',email);
-    closeContact();setTimeout(afterContact,250);}}
 
 /* ======= LEADS (backend only) ======= */
 function openLead(src){if(!API)return true;                          // no backend: follow the normal link
   leadFrom=document.querySelector('.screen.active')?.id||'s-home';$('s-lead').dataset.src=src;
   $('leadForm').hidden=false;$('leadDone').hidden=true;$('lErr').textContent='';
   if(!$('lName').value)$('lName').value=src==='reveal'?(revealWish&&revealWish.t||''):(state.from||'');
-  if(!$('lPhone').value)$('lPhone').value=sessionStorage.getItem('apPhone')||'';if(!$('lEmail').value)$('lEmail').value=sessionStorage.getItem('apEmail')||'';
   go('s-lead');return false;}
 function leadBack(){go(leadFrom==='s-lead'?'s-home':leadFrom);if(leadFrom==='s-reveal')$('ractions').classList.add('show');}
 async function submitLead(ev){ev.preventDefault();const err=$('lErr'),b=$('lSubmit');err.textContent='';
@@ -2605,7 +2542,7 @@ async function submitLead(ev){ev.preventDefault();const err=$('lErr'),b=$('lSubm
   finally{b.disabled=false;b.textContent='Request a call back';}}
 if(API){const it=API.interests||{site_visit:'Free site visit'};
   $('lInterest').innerHTML=Object.entries(it).map(([k,v],i)=>`<label><input type="radio" name="interest" value="${k}" ${i?'':'checked'}> ${v}</label>`).join('');
-  $('lConsentTxt').textContent=API.consent||'';$('cConsentTxt').textContent=API.consent||'';loadTree().then(()=>{if(serverTree)showCount(serverTree.count);});}
+  $('lConsentTxt').textContent=API.consent||'';loadTree().then(()=>{if(serverTree)showCount(serverTree.count);});}
 
 (function boot(){if(API&&API.wish){previewMode=false;openGift(API.wish);return;}const q=new URLSearchParams(location.search).get('w'),h=location.hash.match(/#w=([\w-]+)/),m=q||(h&&h[1]); // ?w= new links, #w= older links
   if(m){try{previewMode=false;openGift(dec(m));return;}catch(e){toast('Sorry, this wish link looks broken');}}
