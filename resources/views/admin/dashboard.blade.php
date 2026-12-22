@@ -52,17 +52,15 @@
 
 <div class="card tbl">
   <div class="card-h pad"><h2>Latest leads</h2><a class="btn ghost sm" href="{{ route('admin.leads.index') }}">View all leads →</a></div>
-  <table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Email</th><th>Type</th><th>Came from</th><th>Status</th><th></th></tr></thead><tbody>
+  <table><thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Came from</th><th>Status</th><th></th></tr></thead><tbody>
   @forelse($recentLeads as $l)
     <tr><td class="nowrap muted">{{ $l->created_at->format('d M, H:i') }}</td>
       <td><a href="{{ route('admin.leads.show', $l) }}"><b>{{ $l->displayName() }}</b></a></td>
-      <td class="nowrap"><a href="tel:{{ $l->phone }}">{{ $l->phone }}</a></td>
-      <td>{!! $l->email ? e($l->email) : '<span class="muted">—</span>' !!}</td>
       <td>{{ $l->interestLabel() }}</td>
       <td class="muted">{{ $l->sourceLabel() }}@if($l->wish)<br><span class="sw" style="background:{{ $l->wish->shadeInfo()['hex'] }}"></span>{{ $l->wish->shadeInfo()['name'] }}@endif</td>
       <td><span class="pill st-{{ $l->status }}">{{ $l->statusLabel() }}</span></td>
       <td class="r"><a class="btn ghost sm" href="{{ route('admin.leads.show', $l) }}">Open</a></td></tr>
-  @empty<tr><td colspan="8" class="empty">No leads yet. They appear here as soon as someone leaves their number in the app.</td></tr>@endforelse
+  @empty<tr><td colspan="6" class="empty">No leads yet. They appear here when someone books a free site visit or asks for a quotation.</td></tr>@endforelse
   </tbody></table>
 </div>
 @endsection

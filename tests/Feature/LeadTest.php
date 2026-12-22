@@ -87,10 +87,12 @@ class LeadTest extends TestCase
         $this->postJson('/api/leads', $this->leadData())->assertCreated();
         $lead = Lead::first();
 
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Nimali');
-        $this->actingAs($admin)->get('/admin/leads?q=Nimali')->assertOk()->assertSee('+94771234567');
-        $this->actingAs($admin)->get('/admin/leads?status=converted')->assertOk()->assertDontSee('+94771234567');
-        $this->actingAs($admin)->get('/admin/leads/'.$lead->id)->assertOk()->assertSee('Nimali Perera');
+        // Lists show who and what, never the phone or email; the lead's own page has the contact details.
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Nimali')->assertDontSee('+94771234567');
+        $this->actingAs($admin)->get('/admin/leads?q=Nimali')->assertOk()->assertSee('Nimali Perera')->assertDontSee('+94771234567');
+        $this->actingAs($admin)->get('/admin/leads?q=0771234567')->assertOk()->assertSee('Nimali Perera');
+        $this->actingAs($admin)->get('/admin/leads?status=converted')->assertOk()->assertDontSee('Nimali Perera');
+        $this->actingAs($admin)->get('/admin/leads/'.$lead->id)->assertOk()->assertSee('Nimali Perera')->assertSee('+94771234567');
 
         $this->actingAs($admin)->put('/admin/leads/'.$lead->id, ['status' => 'contacted', 'notes' => 'Call on Monday'])->assertRedirect();
         $this->assertSame('contacted', $lead->fresh()->status);

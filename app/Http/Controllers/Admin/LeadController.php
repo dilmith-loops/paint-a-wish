@@ -67,9 +67,15 @@ class LeadController extends Controller
     {
         return Lead::query()
             ->when($request->filled('q'), function (Builder $q) use ($request) {
-                $term = '%'.trim($request->input('q')).'%';
+                $raw = trim($request->input('q'));
+                $term = '%'.$raw.'%';
+                // A number typed as 077 123 4567, 94771234567 or +94 77… finds the lead saved as +94771234567.
+                $phone = Lead::normalisePhone($raw);
+                $digits = preg_replace('/\D+/', '', $raw);
                 $q->where(fn (Builder $w) => $w->where('name', 'like', $term)->orWhere('phone', 'like', $term)
-                    ->orWhere('email', 'like', $term)->orWhere('city', 'like', $term));
+                    ->orWhere('email', 'like', $term)->orWhere('city', 'like', $term)
+                    ->when($phone, fn ($w) => $w->orWhere('phone', $phone))
+                    ->when(strlen($digits) >= 4, fn ($w) => $w->orWhere('phone', 'like', '%'.ltrim($digits, '0').'%')));
             })
             ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->input('status')))
             ->when($request->filled('interest'), fn (Builder $q) => $q->where('interest', $request->input('interest')))
