@@ -8,6 +8,8 @@
 <meta name="description" content="This Christmas, every wish has its own colour. Paint a wish and send it to someone you love.">
 <meta name="theme-color" content="#0E2A1F">
 <link rel="icon" href="{{ICON}}">
+<script>document.documentElement.classList.add('fl');setTimeout(function(){document.documentElement.classList.remove('fl')},2500);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){document.documentElement.classList.remove('fl')});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Kavivanar&family=Abhaya+Libre:wght@500;600;700&display=swap" rel="stylesheet">
@@ -23,9 +25,9 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{font-family:var(--sans);color:var(--cream);background:#07140e;display:flex;justify-content:center;min-height:100dvh;
+  body{font-family:var(--sans);color:var(--cream);background:#07140e;display:flex;justify-content:center;min-height:100vh;min-height:100svh;
        background:radial-gradient(900px 600px at 50% 0%,#1d3d2c 0%,#07140e 70%)}
-  .app{position:relative;width:100%;max-width:440px;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;
+  .app{position:relative;width:100%;max-width:440px;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;
        background:radial-gradient(130% 70% at 50% 0%,var(--pine3) 0%,var(--pine) 55%,#0a1f16 100%);
        box-shadow:0 0 80px rgba(0,0,0,.6)}
   @media(min-width:480px){.app{min-height:auto;height:min(920px,96dvh);margin:2dvh 0;border-radius:30px}}
@@ -44,7 +46,7 @@
             font-size:16px;cursor:pointer;display:grid;place-items:center;transition:background .2s}
   .icon-btn.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
   .pill{font-size:11px;font-weight:600;color:var(--gold-lt);border:1px solid rgba(232,184,74,.45);padding:6px 10px;border-radius:99px;letter-spacing:.3px}
-  .lights{position:absolute;left:0;right:0;top:56px;height:34px;z-index:5;pointer-events:none;overflow:visible}
+  .lights{position:absolute;left:0;right:0;width:100%;top:56px;height:34px;z-index:5;pointer-events:none;overflow:visible}
   .bulb{animation:bulbtw 2.2s ease-in-out infinite}
   @keyframes bulbtw{50%{opacity:.62}}
   .bulb:nth-child(3n){animation-delay:.5s}.bulb:nth-child(3n+1){animation-delay:1s}
@@ -54,10 +56,13 @@
   .screen{position:absolute;inset:86px 0 0 0;z-index:2;display:flex;flex-direction:column;padding:6px 22px 24px;
           opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease;overflow-y:auto;scrollbar-width:none}
   .screen::-webkit-scrollbar{display:none}
+  .screen{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
   .screen>*{flex-shrink:0}
   .screen.active{opacity:1;pointer-events:auto;transform:none}
   .screen.full{inset:0;padding:0;z-index:8}
   .script{font-family:var(--script);font-weight:400;color:var(--gold);line-height:.9}
+  .script,h1,h2,.msg{transition:opacity .35s}
+  .fl .script,.fl h1,.fl h2,.fl .msg{opacity:0}
   h1{font-family:'Playfair Display',serif;font-weight:600;font-size:30px;line-height:1.1;color:#fff}
   h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;line-height:1.15;color:#fff}
   .sub{color:rgba(255,248,236,.72);font-size:14px;line-height:1.55;margin-top:8px}
@@ -275,6 +280,8 @@
   .spark.o{fill:none;stroke:#FFF3D6;stroke-width:1.6;animation-delay:.8s}
   .spark svg{width:100%;height:auto;display:block}
   #heroTree .chip{border-radius:3px}
+  /* reserve the tree's height before the script draws it, so nothing jumps on slow connections */
+  #heroTree{min-height:calc(var(--c) * 17.5 + 46px)}
   .branch{position:absolute;left:-10px;bottom:-6px;width:130px;height:140px;pointer-events:none}
   .kraft{position:absolute;right:4px;bottom:-4px;width:100px;height:92px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
   #s-home .stats{position:relative;font-size:15px;font-weight:600;color:var(--cream);margin:16px 0 22px}
@@ -515,7 +522,7 @@
         <circle cx="96" cy="73.5" r="2.6" fill="url(#rb)"/>
       </svg>
     </div>
-    <div class="stats"><b id="homeCount">12,483</b> <span id="homeCountTxt">wishes painted across Sri Lanka</span>
+    <div class="stats"><b id="homeCount"></b> <span id="homeCountTxt">wishes painted across Sri Lanka</span>
       <svg class="swoosh" viewBox="0 0 150 10"><path d="M2 8C40 2 100 0 148 4" stroke="#E8B84A" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
     <button type="button" class="btn brush" onclick="startPainting()">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z" fill="rgba(255,255,255,.95)" stroke="#fff"/><path d="M14 6l4 4" stroke="#c8202f"/></svg>
@@ -1069,7 +1076,7 @@ function renderTree(el,opts={}){
   for(let i=0;i<(opts.full?0:22);i++){const row=1+Math.floor(tr()*ROWS),y=starH+(row-.5)*(c*1.24+4),half=row*(c+4)/2,x=(tr()*2-1)*half*.9;
     const col=BULB_COLORS[i%6];html+=`<span class="twinkle" style="left:calc(50% + ${x}px);top:${y}px;background:${col};box-shadow:0 0 8px 3px ${col};animation-delay:${tr()*1.8}s"></span>`;}
   el.innerHTML=html;
-  showCount(serverTree?serverTree.count:BASE_COUNT+mine.length);
+  showCount(serverTree?serverTree.count:(API&&API.count!=null?API.count:BASE_COUNT+mine.length));
 }
 function renderGifts(){const k=document.querySelector('.kraft').cloneNode(true);k.removeAttribute('class');k.style.cssText='width:96px;height:90px;display:block;margin-left:150px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))';
   k.querySelector('#kraftPine')?.remove();$('gifts').innerHTML='';$('gifts').appendChild(k);$('gifts').style.marginTop='-30px';}
@@ -1129,8 +1136,7 @@ const music=(()=>{const N={D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493
 
 
 (function tilt(){let tx=0,ty=0,cx=0,cy=0,last=0;
-  addEventListener('pointermove',e=>{const a=$('app').getBoundingClientRect();tx=((e.clientX-a.left)/a.width-.5)*16;ty=((e.clientY-a.top)/a.height-.5)*-10;last=performance.now();});
-  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=Math.max(-10,Math.min(10,e.gamma/3));ty=Math.max(-8,Math.min(8,(e.beta-45)/-4));last=performance.now();});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const a=$('app').getBoundingClientRect();tx=((e.clientX-a.left)/a.width-.5)*16;ty=((e.clientY-a.top)/a.height-.5)*-10;last=performance.now();});
   (function loop(now){if(now-last>2500){tx=Math.sin(now/2200)*6;ty=Math.sin(now/3100)*2.5;}
     cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
     document.querySelectorAll('.tree').forEach(t=>{t.style.setProperty('--ry',cx.toFixed(2)+'deg');t.style.setProperty('--rx',cy.toFixed(2)+'deg');});
