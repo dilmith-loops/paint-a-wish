@@ -115,51 +115,14 @@ class LeadTest extends TestCase
         $this->getJson('/api/tree')->assertJsonCount(0, 'items');
     }
 
-    public function test_contact_sheet_needs_phone_and_consent_but_not_email(): void
-    {
-        $this->postJson('/api/contact', ['email' => 'a@b.com', 'consent' => true])->assertJsonValidationErrors('phone');
-        $this->postJson('/api/contact', ['phone' => '0771234567'])->assertJsonValidationErrors('consent');
-        $this->postJson('/api/contact', ['phone' => '0771234567', 'email' => 'not-an-email', 'consent' => true])->assertJsonValidationErrors('email');
-        $this->postJson('/api/contact', ['phone' => '0771234567', 'consent' => true])->assertCreated();
-
-        $lead = Lead::firstOrFail();
-        $this->assertSame('+94771234567', $lead->phone);
-        $this->assertNull($lead->email);
-        $this->assertNull($lead->name);
-        $this->assertSame('wish_sender', $lead->interest);
-        $this->assertSame('No name yet', $lead->displayName());
-    }
-
-    public function test_the_wish_painted_after_the_sheet_is_linked_to_the_contact(): void
-    {
-        $this->postJson('/api/contact', ['phone' => '077 123 4567', 'email' => 'nimali@example.com', 'consent' => true])->assertCreated();
-        $this->postJson('/api/wishes', ['to' => 'Amma', 'from' => 'Nimali', 'message' => 'Merry Christmas', 'shade' => '7653'])->assertCreated();
-
-        $lead = Lead::firstOrFail();
-        $this->assertSame('Nimali', $lead->name);
-        $this->assertSame(Wish::first()->id, $lead->wish_id);
-
-        // same number again later: updated, not duplicated
-        $this->postJson('/api/contact', ['phone' => '+94771234567', 'consent' => true])->assertCreated();
-        $this->assertSame(1, Lead::count());
-        $this->assertSame('nimali@example.com', Lead::first()->email);
-    }
-
     public function test_site_visit_form_cannot_submit_the_contact_type(): void
     {
         $this->postJson('/api/leads', $this->leadData(['interest' => 'wish_sender']))->assertJsonValidationErrors('interest');
     }
 
-    public function test_admin_list_shows_contacts_without_a_name(): void
+    public function test_the_removed_contact_sheet_endpoint_no_longer_takes_leads(): void
     {
-        $this->postJson('/api/contact', ['phone' => '0771234567', 'consent' => true])->assertCreated();
-        $this->actingAs(User::factory()->create())->get('/admin/leads')->assertOk()->assertSee('No name yet')->assertSee('Painted a wish');
-    }
-
-    public function test_contact_from_paint_a_wish_back_is_marked_as_a_reply(): void
-    {
-        $this->postJson('/api/contact', ['phone' => '0771234567', 'consent' => true, 'source' => 'reveal'])->assertCreated();
-        $this->assertSame('reveal', Lead::first()->source);
-        $this->postJson('/api/contact', ['phone' => '0771234568', 'consent' => true, 'source' => 'hacker'])->assertJsonValidationErrors('source');
+        $this->postJson('/api/contact', ['phone' => '0771234567', 'consent' => true])->assertNotFound();
+        $this->assertSame(0, Lead::count());
     }
 }

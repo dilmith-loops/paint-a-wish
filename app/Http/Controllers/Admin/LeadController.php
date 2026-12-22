@@ -53,9 +53,11 @@ class LeadController extends Controller
             $query->with('wish')->chunk(500, function ($leads) use ($out) {
                 foreach ($leads as $l) {
                     fputcsv($out, [
-                        $l->id, $l->created_at->format('Y-m-d H:i'), $l->name, $l->phone, $l->email, $l->city,
-                        $l->interestLabel(), $l->statusLabel(), $l->source, $l->wish?->url(), $l->notes,
-                        $l->utm_source, $l->utm_medium, $l->utm_campaign, $l->consented_at?->format('Y-m-d H:i'),
+                        // Phone is saved by the server as +94 and 9 digits, so it is safe as is; text typed by visitors
+                        // or taken from the link is made formula-safe.
+                        $l->id, $l->created_at->format('Y-m-d H:i'), self::cell($l->name), $l->phone, self::cell($l->email), self::cell($l->city),
+                        $l->interestLabel(), $l->statusLabel(), $l->source, $l->wish?->url(), self::cell($l->notes),
+                        self::cell($l->utm_source), self::cell($l->utm_medium), self::cell($l->utm_campaign), $l->consented_at?->format('Y-m-d H:i'),
                     ]);
                 }
             });
@@ -81,5 +83,11 @@ class LeadController extends Controller
             ->when($request->filled('interest'), fn (Builder $q) => $q->where('interest', $request->input('interest')))
             ->when($request->filled('from'), fn (Builder $q) => $q->whereDate('created_at', '>=', $request->input('from')))
             ->when($request->filled('to'), fn (Builder $q) => $q->whereDate('created_at', '<=', $request->input('to')));
+    }
+
+    /** Excel and Sheets run a cell that starts with = + - @ (or a tab/return) as a formula. A leading ' keeps it text. */
+    public static function cell(?string $v): ?string
+    {
+        return $v !== null && $v !== '' && str_contains("=+-@\t\r", $v[0]) ? "'".$v : $v;
     }
 }

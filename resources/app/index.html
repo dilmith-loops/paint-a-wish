@@ -2544,7 +2544,13 @@ if(API){const it=API.interests||{site_visit:'Free site visit'};
   $('lInterest').innerHTML=Object.entries(it).map(([k,v],i)=>`<label><input type="radio" name="interest" value="${k}" ${i?'':'checked'}> ${v}</label>`).join('');
   $('lConsentTxt').textContent=API.consent||'';loadTree().then(()=>{if(serverTree)showCount(serverTree.count);});}
 
-(function boot(){if(API&&API.wish){previewMode=false;openGift(API.wish);return;}const q=new URLSearchParams(location.search).get('w'),h=location.hash.match(/#w=([\w-]+)/),m=q||(h&&h[1]); // ?w= new links, #w= older links
+(function boot(){if(API&&API.wish){previewMode=false;openGift(API.wish);return;}
+  if(API){                                        // with the backend only real, moderated wishes open
+    if(API.unavailable)setTimeout(()=>toast('This wish is no longer available'),400);
+    else if(new URLSearchParams(location.search).get('w')||/#w=/.test(location.hash))setTimeout(()=>toast('This old wish link can no longer be opened'),400);
+    if(location.hash||location.search)history.replaceState(null,'',location.pathname);
+    return go('s-home');}
+  const q=new URLSearchParams(location.search).get('w'),h=location.hash.match(/#w=([\w-]+)/),m=q||(h&&h[1]); // ?w= new links, #w= older links
   if(m){try{previewMode=false;openGift(dec(m));return;}catch(e){toast('Sorry, this wish link looks broken');}}
   go('s-home');})();
 addEventListener('hashchange',()=>location.reload());

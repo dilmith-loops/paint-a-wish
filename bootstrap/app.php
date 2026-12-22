@@ -12,8 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // cPanel/Cloudflare often terminate HTTPS in front of PHP
-        $middleware->trustProxies(at: '*');
+        // Only trust X-Forwarded-* headers from proxies you name (e.g. Cloudflare's ranges) in TRUSTED_PROXIES.
+        // Trusting every source let visitors fake their IP and skip the login and spam limits.
+        $proxies = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '')))));
+        if ($proxies) {
+            $middleware->trustProxies(at: $proxies);
+        }
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })

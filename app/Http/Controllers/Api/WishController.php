@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Lead;
 use App\Models\Setting;
 use App\Models\Wish;
 use App\Support\ClientMeta;
@@ -35,11 +34,6 @@ class WishController extends Controller
             'ip_hash' => ClientMeta::ipHash($request),
             ...ClientMeta::utm($request),
         ]);
-
-        // Link the wish to the phone/email given in the "Paint a wish" sheet, and use their name.
-        if ($lead = Lead::find($request->session()->get('contact_lead_id'))) {
-            $lead->forceFill(['wish_id' => $wish->id, 'name' => $lead->name ?: $wish->from_name])->save();
-        }
 
         return response()->json([
             'id' => $wish->id,

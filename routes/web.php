@@ -14,7 +14,6 @@ Route::prefix('api')->group(function () {
     Route::get('tree', [Api\WishController::class, 'tree'])->middleware('throttle:60,1');
     Route::post('wishes', [Api\WishController::class, 'store'])->middleware('throttle:20,1');
     Route::post('leads', [Api\LeadController::class, 'store'])->middleware('throttle:10,1');
-    Route::post('contact', [Api\LeadController::class, 'contact'])->middleware('throttle:10,1');
 });
 
 // Admin panel

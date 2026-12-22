@@ -78,13 +78,6 @@ class WishApiTest extends TestCase
         $this->assertStringNotContainsString('"><script>x', $html);
     }
 
-    public function test_old_style_links_still_get_a_personal_preview(): void
-    {
-        $w = rtrim(strtr(base64_encode(json_encode(['t' => 'Amma', 'm' => 'Hi', 'f' => 'Kasun', 's' => 1])), '+/', '-_'), '=');
-        $this->get('/?w='.$w)->assertOk()->assertSee('Kasun painted a Christmas wish for Amma', false);
-        $this->get('/?w=%3Cscript%3E')->assertOk()->assertSee('Christmas Wishes from Asian Paints', false);
-    }
-
     public function test_any_catalogue_shade_can_be_picked(): void
     {
         $this->assertGreaterThan(1300, count(config('wishes.shades')));

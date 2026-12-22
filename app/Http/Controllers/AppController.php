@@ -15,19 +15,8 @@ class AppController extends Controller
 {
     public function index(Request $request): Response
     {
-        return $this->render(null, $this->legacyNames((string) $request->query('w', '')));
-    }
-
-    /** Links shared before the backend existed carry the wish in ?w= (base64url JSON). Read the names for the share preview. */
-    private function legacyNames(string $w): ?array
-    {
-        $w = preg_replace('/[^A-Za-z0-9_-]/', '', $w);
-        if ($w === '' || strlen($w) > 4000) {
-            return null;
-        }
-        $d = json_decode((string) base64_decode(strtr($w, '-_', '+/')), true);
-
-        return is_array($d) ? ['from' => mb_substr(trim((string) ($d['f'] ?? 'Someone')), 0, 24), 'to' => mb_substr(trim((string) ($d['t'] ?? 'you')), 0, 24), 'w' => $w] : null;
+        // Old ?w= links carried the whole wish in the address, so nobody could moderate them. They no longer open.
+        return $this->render(null);
     }
 
     public function show(Request $request, string $code)
@@ -35,6 +24,10 @@ class AppController extends Controller
         $wish = Wish::where('code', $code)->first();
         if (! $wish) {
             return redirect()->route('home');
+        }
+        // Hidden by an admin: the link stops working too, with a short note instead of the wish.
+        if ($wish->hidden) {
+            return $this->render(null, unavailable: true)->setStatusCode(410);
         }
         // Link-preview crawlers fetch the page too; don't count them as opens.
         if (! preg_match('/facebookexternalhit|WhatsApp|Twitterbot|TelegramBot|Slackbot|bot|crawler|spider/i', (string) $request->userAgent())) {
@@ -44,19 +37,19 @@ class AppController extends Controller
         return $this->render($wish);
     }
 
-    private function render(?Wish $wish, ?array $legacy = null): Response
+    private function render(?Wish $wish, bool $unavailable = false): Response
     {
         $html = file_get_contents(resource_path('app/index.html'));
         $e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 
-        $names = $wish ? ['from' => $wish->from_name, 'to' => $wish->to_name] : $legacy;
+        $names = $wish ? ['from' => $wish->from_name, 'to' => $wish->to_name] : null;
         $title = $names
             ? '🎄 '.$names['from'].' painted a Christmas wish for '.$names['to'].'!'
             : '🎄 Christmas Wishes from Asian Paints Causeway';
         $desc = $names
             ? 'Tap to unwrap your wish, painted in a special Asian Paints Causeway colour.'
             : 'Pick a colour, write a wish, and send it to someone you love.';
-        $pageUrl = $wish ? $wish->url() : ($legacy ? url('/').'?w='.$legacy['w'] : url('/'));
+        $pageUrl = $wish ? $wish->url() : url('/');
         $image = asset('og-image.jpg');
 
         $config = [
@@ -64,6 +57,7 @@ class AppController extends Controller
             'home' => url('/'),
             'csrf' => csrf_token(),
             'wish' => $wish?->toClient(),
+            'unavailable' => $unavailable,
             'consent' => config('wishes.consent_text'),
             'count' => Setting::publicWishCount(),
             'interests' => array_intersect_key(config('wishes.lead_interests'), array_flip(config('wishes.lead_form_interests'))),
