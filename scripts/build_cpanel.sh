@@ -41,6 +41,8 @@ sed -e "s#^APP_NAME=.*#APP_NAME=\"Paint a Wish\"#" -e "s#^APP_ENV=.*#APP_ENV=pro
     ./.env.example > "$OUT/.env.cpanel"
 echo "SESSION_SECURE_COOKIE=true" >> "$OUT/.env.cpanel"
 php scripts/dump_schema.php "$ROOT" > "$OUT/schema.sql"
+grep -q "^create table \`users\`" "$OUT/schema.sql" && grep -q "^insert into \`users\`" "$OUT/schema.sql" \
+  || { echo "schema.sql is incomplete (no users table or admin):"; head -5 "$OUT/schema.sql"; exit 1; }
 cp DEPLOY.md "$OUT/DEPLOY.md"
 cp scripts/upgrade-2026-12-21.sql "$OUT/upgrade-2026-12-21.sql"
 rm -f "$ZIP"
