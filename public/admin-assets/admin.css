@@ -127,6 +127,14 @@ form.inline{display:inline;margin-left:6px}
 .user-form{max-width:560px}
 .user-form > input,.pw-typed input,.pw-current input{display:block;width:100%;max-width:420px;padding:10px 12px;font-size:15px;border:1px solid #d8d3ca;border-radius:8px;box-sizing:border-box}
 .pw-typed input{margin-top:8px}
+.pw-field{position:relative;display:block;width:100%}
+.pw-field-user{max-width:420px}
+.pw-typed .pw-field{margin-top:8px}
+.pw-typed .pw-field input{margin-top:0}
+.pw-field input{width:100%;padding-right:42px}
+.pw-toggle{position:absolute;top:50%;right:6px;transform:translateY(-50%);display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.pw-toggle:hover{color:var(--ink);background:rgba(14,42,31,.06)}
+.pw-toggle:focus-visible{outline:2px solid rgba(232,184,74,.7);outline-offset:1px}
 .pw-modes{border:0;padding:0;margin:20px 0 0}
 .pw-modes legend{font-weight:700;margin-bottom:6px;padding:0}
 .pw-modes label.opt{display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0}

@@ -6,7 +6,7 @@
 <title>Admin login · Paint a Wish</title>
 <link rel="icon" href="{{ asset('admin-assets/icon.svg') }}">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=2">
+<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=5">
 </head>
 <body class="login">
 <div class="card">
@@ -22,5 +22,6 @@
       <p><button class="btn red" type="submit" style="width:100%;justify-content:center">Sign in</button></p>
     </form>
 </div>
+@include('admin.password-toggle')
 </body>
 </html>

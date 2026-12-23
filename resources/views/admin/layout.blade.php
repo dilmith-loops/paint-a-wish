@@ -6,7 +6,7 @@
 <title>@yield('title', 'Dashboard') · Paint a Wish Admin</title>
 <link rel="icon" href="{{ asset('admin-assets/icon.svg') }}">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=4">
+<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=5">
 </head>
 <body>
 <div class="shell">
@@ -33,5 +33,6 @@
     @yield('content')
   </main>
 </div>
+@include('admin.password-toggle')
 </body>
 </html>

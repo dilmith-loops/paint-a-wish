@@ -99,4 +99,23 @@ class AdminUsersTest extends TestCase
         $this->assertModelMissing($other);
         $this->assertSame(1, User::count());
     }
+
+    public function test_password_fields_include_show_hide_toggle(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('pw-toggle', false)
+            ->assertSee('Show password', false);
+
+        $me = User::factory()->create();
+        $this->actingAs($me)->get('/admin/users/create')
+            ->assertOk()
+            ->assertSee('pw-toggle', false)
+            ->assertSee('Show password', false);
+
+        $this->actingAs($me)->get("/admin/users/{$me->id}/edit")
+            ->assertOk()
+            ->assertSee('pw-toggle', false)
+            ->assertSee('Show password', false);
+    }
 }
