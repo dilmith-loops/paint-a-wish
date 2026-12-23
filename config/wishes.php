@@ -5,6 +5,9 @@ return [
     // Admins change it under Admin → Settings, which takes priority over this.
     'count_offset' => (int) env('WISH_COUNT_OFFSET', 0),
 
+    // Comma-separated IP addresses or CIDR ranges allowed to access /admin (empty = allow all).
+    'admin_allowed_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('ADMIN_ALLOWED_IPS', ''))))),
+
     // Number of shade cards on the public Wish Tree (11 rows = 66 cards).
     'tree_size' => 66,
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Api;
 use App\Http\Controllers\AppController;
+use App\Http\Middleware\RestrictAdminIp;
 use Illuminate\Support\Facades\Route;
 
 // Public app
@@ -17,7 +18,7 @@ Route::prefix('api')->group(function () {
 });
 
 // Admin panel
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(RestrictAdminIp::class)->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [Admin\AuthController::class, 'show'])->name('login');
         Route::post('login', [Admin\AuthController::class, 'login'])->middleware('throttle:20,1');

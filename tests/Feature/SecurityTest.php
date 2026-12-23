@@ -93,4 +93,58 @@ class SecurityTest extends TestCase
         $this->postJson('/api/contact', ['phone' => '0771234567', 'consent' => true])->assertNotFound();
         $this->assertSame(0, Lead::count());
     }
+
+    public function test_admin_is_unrestricted_when_allowed_ips_is_empty(): void
+    {
+        config(['wishes.admin_allowed_ips' => []]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.42'])
+            ->get('/admin/login')
+            ->assertOk();
+    }
+
+    public function test_admin_is_restricted_to_allowed_ips_and_cidrs(): void
+    {
+        config(['wishes.admin_allowed_ips' => ['203.0.113.10', '198.51.100.0/24']]);
+        $user = User::factory()->create();
+
+        // Allowed exact IP (guest)
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])
+            ->get('/admin/login')
+            ->assertOk();
+
+        // Allowed CIDR IP (guest)
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.55'])
+            ->get('/admin/login')
+            ->assertOk();
+
+        // Blocked IP (GET login, POST login)
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
+            ->get('/admin/login')
+            ->assertForbidden();
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
+            ->post('/admin/login', ['email' => $user->email, 'password' => 'wrong'])
+            ->assertForbidden();
+
+        // Spoofed X-Forwarded-For does not bypass the allowlist
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
+            ->withHeader('X-Forwarded-For', '203.0.113.10')
+            ->get('/admin/login')
+            ->assertForbidden();
+
+        // Public routes stay accessible from blocked IPs
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
+            ->get('/')
+            ->assertOk();
+
+        // Authenticated requests respect the allowlist too
+        $this->actingAs($user)
+            ->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])
+            ->get('/admin')
+            ->assertOk();
+        $this->actingAs($user)
+            ->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
+            ->get('/admin')
+            ->assertForbidden();
+    }
 }
