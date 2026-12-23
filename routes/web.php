@@ -33,6 +33,7 @@ Route::prefix('admin')->name('admin.')->middleware(RestrictAdminIp::class)->grou
         Route::delete('leads/{lead}', [Admin\LeadController::class, 'destroy'])->name('leads.destroy');
         Route::get('wishes', [Admin\WishController::class, 'index'])->name('wishes.index');
         Route::post('wishes/{wish}/toggle', [Admin\WishController::class, 'toggle'])->name('wishes.toggle');
+        Route::delete('wishes/{wish}', [Admin\WishController::class, 'destroy'])->name('wishes.destroy');
         Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
         Route::put('settings', [Admin\SettingsController::class, 'update']);
         Route::resource('users', Admin\UserController::class)->except('show');

@@ -29,4 +29,12 @@ class WishController extends Controller
 
         return back()->with('status', $wish->hidden ? 'Wish hidden from the tree.' : 'Wish shown on the tree again.');
     }
+
+    /** Permanently delete a wish (linked leads and replies keep their records with null foreign keys). */
+    public function destroy(Wish $wish)
+    {
+        $wish->delete();
+
+        return back()->with('status', 'Wish deleted.');
+    }
 }

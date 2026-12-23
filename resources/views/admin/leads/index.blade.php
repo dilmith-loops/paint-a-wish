@@ -25,7 +25,8 @@
     <td>{!! $l->city ? e($l->city) : '<span class="muted">—</span>' !!}</td><td>{{ $l->interestLabel() }}</td>
     <td class="muted">{{ $l->sourceLabel() }}@if($l->wish)<br><span class="sw" style="background:{{ $l->wish->shadeInfo()['hex'] }}"></span>{{ $l->wish->shadeInfo()['name'] }}@endif</td>
     <td><span class="pill st-{{ $l->status }}">{{ $l->statusLabel() }}</span></td>
-    <td class="r"><a class="btn ghost sm" href="{{ route('admin.leads.show', $l) }}">Open</a></td>
+    <td class="nowrap r"><a class="btn ghost sm" href="{{ route('admin.leads.show', $l) }}">Open</a>
+      <form method="post" action="{{ route('admin.leads.destroy', $l) }}" style="display:inline" onsubmit="return confirm('Delete this lead permanently?')">@csrf @method('delete')<button class="btn ghost sm" type="submit" style="color:#a50e27;border-color:#f0c4cb">Delete</button></form></td>
   </tr>
 @empty<tr><td colspan="7" class="empty">No leads match these filters.</td></tr>@endforelse
 </tbody></table>

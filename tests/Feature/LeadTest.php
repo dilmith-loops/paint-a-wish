@@ -102,6 +102,7 @@ class LeadTest extends TestCase
         $this->assertStringContainsString('+94771234567', $csv);
 
         $this->actingAs($admin)->get('/admin/wishes')->assertOk();
+        $this->actingAs($admin)->get('/admin/leads')->assertOk()->assertSee(route('admin.leads.destroy', $lead), false);
         $this->actingAs($admin)->delete('/admin/leads/'.$lead->id)->assertRedirect();
         $this->assertSame(0, Lead::count());
     }
@@ -113,6 +114,31 @@ class LeadTest extends TestCase
         $this->actingAs($admin)->post('/admin/wishes/'.$wish->id.'/toggle')->assertRedirect();
         $this->assertTrue($wish->fresh()->hidden);
         $this->getJson('/api/tree')->assertJsonCount(0, 'items');
+    }
+
+    public function test_admin_can_delete_a_wish_while_keeping_linked_leads(): void
+    {
+        $admin = User::factory()->create();
+        $wish = Wish::create(['to_name' => 'A', 'from_name' => 'B', 'message' => 'bye', 'shade' => 'X122']);
+        $lead = Lead::create([
+            'name' => 'Nimali',
+            'phone' => '+94771234567',
+            'interest' => 'site_visit',
+            'source' => 'wish_reveal',
+            'status' => 'new',
+            'wish_id' => $wish->id,
+            'consent_text' => config('wishes.consent_text'),
+            'consented_at' => now(),
+        ]);
+
+        // Unauthenticated delete is redirected to login
+        $this->delete('/admin/wishes/'.$wish->id)->assertRedirect('/admin/login');
+        $this->assertDatabaseHas('wishes', ['id' => $wish->id]);
+
+        $this->actingAs($admin)->get('/admin/wishes')->assertOk()->assertSee(route('admin.wishes.destroy', $wish), false);
+        $this->actingAs($admin)->from('/admin/wishes')->delete('/admin/wishes/'.$wish->id)->assertRedirect('/admin/wishes');
+        $this->assertDatabaseMissing('wishes', ['id' => $wish->id]);
+        $this->assertDatabaseHas('leads', ['id' => $lead->id, 'wish_id' => null]);
     }
 
     public function test_site_visit_form_cannot_submit_the_contact_type(): void

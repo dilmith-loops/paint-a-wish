@@ -20,7 +20,8 @@
     <td>{{ $w->opens }}@if($w->leads_count)<br><span class="pill st-converted">{{ $w->leads_count }} {{ $w->leads_count === 1 ? 'lead' : 'leads' }}</span>@endif</td>
     <td>@if($w->hidden)<span class="pill st-new">Hidden</span>@elseif($w->on_tree)<span class="pill st-converted">On tree</span>@else<span class="pill st-not_interested">Private</span>@endif</td>
     <td class="nowrap r"><a class="btn ghost sm" href="{{ $w->url() }}" target="_blank" rel="noopener">View</a>
-      <form method="post" action="{{ route('admin.wishes.toggle', $w) }}" style="display:inline">@csrf<button class="btn ghost sm" type="submit">{{ $w->hidden ? 'Unhide' : 'Hide' }}</button></form></td>
+      <form method="post" action="{{ route('admin.wishes.toggle', $w) }}" style="display:inline">@csrf<button class="btn ghost sm" type="submit">{{ $w->hidden ? 'Unhide' : 'Hide' }}</button></form>
+      <form method="post" action="{{ route('admin.wishes.destroy', $w) }}" style="display:inline" onsubmit="return confirm('Delete this wish permanently? Any linked leads will be kept.')">@csrf @method('delete')<button class="btn ghost sm" type="submit" style="color:#a50e27;border-color:#f0c4cb">Delete</button></form></td>
   </tr>
 @empty<tr><td colspan="7" class="muted">No wishes yet.</td></tr>@endforelse
 </tbody></table>
