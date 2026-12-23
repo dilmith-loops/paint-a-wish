@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use App\Models\Wish;
+use App\Services\RecaptchaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -52,6 +53,9 @@ class AppController extends Controller
         $pageUrl = $wish ? $wish->url() : url('/');
         $image = asset('og-image.jpg');
 
+        $recaptcha = app(RecaptchaService::class);
+        $recaptchaKey = $recaptcha->enabled() ? $recaptcha->siteKey() : null;
+
         $config = [
             'api' => url('api'),
             'home' => url('/'),
@@ -60,6 +64,7 @@ class AppController extends Controller
             'unavailable' => $unavailable,
             'consent' => config('wishes.consent_text'),
             'count' => Setting::publicWishCount(),
+            'recaptchaKey' => $recaptchaKey,
             'interests' => array_intersect_key(config('wishes.lead_interests'), array_flip(config('wishes.lead_form_interests'))),
         ];
         $json = json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -75,6 +80,12 @@ class AppController extends Controller
 HTML;
         }
 
+        $recaptchaHead = '';
+        if ($recaptchaKey) {
+            $safeSiteKey = $e($recaptchaKey);
+            $recaptchaHead = "\n<script src=\"https://www.google.com/recaptcha/api.js?render={$safeSiteKey}\"></script>";
+        }
+
         $head = <<<HTML
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Asian Paints Causeway">
@@ -87,7 +98,7 @@ HTML;
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{$e($image)}">
 <link rel="canonical" href="{$e($pageUrl)}">
-<script>window.APP={$json};</script>{$gaHead}
+<script>window.APP={$json};</script>{$gaHead}{$recaptchaHead}
 HTML;
 
         return response(str_replace('<!--APP_HEAD-->', $head, $html))

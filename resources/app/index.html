@@ -2054,6 +2054,10 @@ async function apiCall(path,body){
       body:body?JSON.stringify(body):undefined});
     const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.message||('HTTP '+r.status));e.status=r.status;e.data=d;throw e;}return d;}
   finally{clearTimeout(t);}}
+async function recaptchaToken(action){
+  if(!API||!API.recaptchaKey||!window.grecaptcha)return null;
+  try{return await new Promise((res,rej)=>{grecaptcha.ready(()=>grecaptcha.execute(API.recaptchaKey,{action}).then(res,rej));});}
+  catch(e){return null;}}
 async function loadTree(){if(!API)return;try{serverTree=await apiCall('tree');}catch(e){}}
 const ROWS = 11;
 const BULB_COLORS = ["#ff4d5e","#ffd166","#5ee08a","#7cc6ff","#fff3c4","#ff8fd1"];
@@ -2147,7 +2151,7 @@ async function makeWish(){
   const w={t:state.to,m:state.msg,f:state.from,s:state.shade.code};
   currentLink = location.href.split(/[?#]/)[0] + '?w=' + enc(w); lastWishId=null;
   if(API){const b=$('writeNext');b.disabled=true;b.textContent='Wrapping…';
-    try{const d=await apiCall('wishes',{to:w.t,from:w.f,message:w.m,shade:w.s,on_tree:$('fTree').checked,reply_to:replyCode,website:'',...utm()});
+    try{const recaptcha_token=await recaptchaToken('wish');const d=await apiCall('wishes',{to:w.t,from:w.f,message:w.m,shade:w.s,on_tree:$('fTree').checked,reply_to:replyCode,website:'',recaptcha_token,...utm()});
       currentLink=d.url;lastWishId=d.id;w.c=d.code;w.id=d.id;}
     catch(e){console.warn('Wish not saved, using a self-contained link',e);}   // link still works without the server
     b.textContent='Wrap it up 🎁';validate();}
@@ -2534,9 +2538,9 @@ async function submitLead(ev){ev.preventDefault();const err=$('lErr'),b=$('lSubm
   if(!phoneOk(phone))return err.textContent='Please enter a valid Sri Lankan mobile number, e.g. 077 123 4567.';
   if(!$('lConsent').checked)return err.textContent='Please tick the box so we can contact you.';
   b.disabled=true;b.textContent='Sending…';
-  try{await apiCall('leads',{name:$('lName').value.trim(),phone,email:$('lEmail').value.trim()||null,city:$('lCity').value.trim()||null,
+  try{const recaptcha_token=await recaptchaToken('lead');await apiCall('leads',{name:$('lName').value.trim(),phone,email:$('lEmail').value.trim()||null,city:$('lCity').value.trim()||null,
       interest,source:$('s-lead').dataset.src||'send',wish_id:($('s-lead').dataset.src==='reveal'?revealWish&&revealWish.id:lastWishId)||null,
-      consent:true,website:$('lWebsite').value,...utm()});
+      consent:true,website:$('lWebsite').value,recaptcha_token,...utm()});
     $('leadThanks').textContent=`Thank you, ${$('lName').value.trim().split(' ')[0]}!`;$('leadForm').hidden=true;$('leadDone').hidden=false;sound.chime();}
   catch(e){const f=e.data&&e.data.errors;err.textContent=f?Object.values(f)[0][0]:(e.status===419?'This page has expired. Please refresh and try again.':'Sorry, something went wrong. Please try again.');}
   finally{b.disabled=false;b.textContent='Request a call back';}}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\RecaptchaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,7 +17,7 @@ class AuthController extends Controller
         return view('admin.login');
     }
 
-    public function login(Request $request)
+    public function login(Request $request, RecaptchaService $recaptcha)
     {
         $credentials = $request->validate(['email' => ['required', 'email'], 'password' => ['required']]);
         $email = Str::lower($credentials['email']);
@@ -28,6 +29,7 @@ class AuthController extends Controller
                 throw ValidationException::withMessages(['email' => 'Too many attempts. Try again in '.ceil(RateLimiter::availableIn($k) / 60).' min.']);
             }
         }
+        $recaptcha->validateOrFail($request, 'admin_login');
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
             RateLimiter::hit($emailKey, 3600);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
+use App\Services\RecaptchaService;
 use App\Support\ClientMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class LeadController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, RecaptchaService $recaptcha): JsonResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
@@ -27,7 +28,10 @@ class LeadController extends Controller
             'wish_id' => ['nullable', 'integer', 'exists:wishes,id'],
             'consent' => ['accepted'],
             'website' => ['nullable', 'max:0'], // honeypot
+            'recaptcha_token' => ['nullable', 'string'],
         ]);
+
+        $recaptcha->validateOrFail($request, 'lead');
 
         $phone = Lead::normalisePhone($data['phone']);
 

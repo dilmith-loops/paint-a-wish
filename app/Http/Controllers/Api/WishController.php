@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\Wish;
+use App\Services\RecaptchaService;
 use App\Support\ClientMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 class WishController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, RecaptchaService $recaptcha): JsonResponse
     {
         $data = $request->validate([
             'to' => ['required', 'string', 'max:24'],
@@ -22,7 +23,10 @@ class WishController extends Controller
             'on_tree' => ['boolean'],
             'reply_to' => ['nullable', 'string', 'max:16'],
             'website' => ['nullable', 'max:0'], // honeypot: real users never see this field
+            'recaptcha_token' => ['nullable', 'string'],
         ]);
+
+        $recaptcha->validateOrFail($request, 'wish');
 
         $wish = Wish::create([
             'to_name' => trim(strip_tags($data['to'])),
