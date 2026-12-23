@@ -85,4 +85,19 @@ class WishApiTest extends TestCase
         $this->assertSame('River Sand', Wish::latest('id')->first()->shadeInfo()['name']);
         $this->postJson('/api/wishes', $this->wishData(['shade' => 3]))->assertUnprocessable();
     }
+
+    public function test_google_analytics_tag_renders_only_on_public_pages_when_configured(): void
+    {
+        config(['services.google_analytics.measurement_id' => null]);
+        $this->get('/')->assertOk()->assertDontSee('googletagmanager.com/gtag/js', false);
+
+        config(['services.google_analytics.measurement_id' => 'G-JM66NHSR76']);
+        $this->get('/')->assertOk()
+            ->assertSee('https://www.googletagmanager.com/gtag/js?id=G-JM66NHSR76', false)
+            ->assertSee("gtag('config','G-JM66NHSR76')", false);
+        $this->get('/admin/login')->assertOk()->assertDontSee('googletagmanager.com/gtag/js', false);
+
+        config(['services.google_analytics.measurement_id' => "G-BAD'><script>alert(1)</script>"]);
+        $this->get('/')->assertOk()->assertDontSee('googletagmanager.com/gtag/js', false);
+    }
 }

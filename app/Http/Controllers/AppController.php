@@ -64,6 +64,17 @@ class AppController extends Controller
         ];
         $json = json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
+        $gaId = trim((string) config('services.google_analytics.measurement_id', ''));
+        $gaHead = '';
+        if ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId)) {
+            $safeGa = $e($gaId);
+            $gaHead = <<<HTML
+
+<script async src="https://www.googletagmanager.com/gtag/js?id={$safeGa}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{$safeGa}');</script>
+HTML;
+        }
+
         $head = <<<HTML
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Asian Paints Causeway">
@@ -76,7 +87,7 @@ class AppController extends Controller
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{$e($image)}">
 <link rel="canonical" href="{$e($pageUrl)}">
-<script>window.APP={$json};</script>
+<script>window.APP={$json};</script>{$gaHead}
 HTML;
 
         return response(str_replace('<!--APP_HEAD-->', $head, $html))
