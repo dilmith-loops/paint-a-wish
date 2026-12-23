@@ -118,19 +118,26 @@ class SecurityTest extends TestCase
             ->get('/admin/login')
             ->assertOk();
 
-        // Blocked IP (GET login, POST login)
+        // Blocked IP gets the custom 404 page (GET login, POST login)
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
             ->get('/admin/login')
-            ->assertForbidden();
+            ->assertNotFound()
+            ->assertSee('This page drifted off the tree');
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
             ->post('/admin/login', ['email' => $user->email, 'password' => 'wrong'])
-            ->assertForbidden();
+            ->assertNotFound()
+            ->assertSee('This page drifted off the tree');
 
         // Spoofed X-Forwarded-For does not bypass the allowlist
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
             ->withHeader('X-Forwarded-For', '203.0.113.10')
             ->get('/admin/login')
-            ->assertForbidden();
+            ->assertNotFound();
+
+        // Unknown public route renders the same animated 404 page
+        $this->get('/route-that-does-not-exist')
+            ->assertNotFound()
+            ->assertSee('This page drifted off the tree');
 
         // Public routes stay accessible from blocked IPs
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
@@ -145,6 +152,6 @@ class SecurityTest extends TestCase
         $this->actingAs($user)
             ->withServerVariables(['REMOTE_ADDR' => '192.0.2.99'])
             ->get('/admin')
-            ->assertForbidden();
+            ->assertNotFound();
     }
 }

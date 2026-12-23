@@ -22,7 +22,7 @@ class RestrictAdminIp
 
         $ip = $request->ip();
         if ($ip === null || ! IpUtils::checkIp($ip, $allowed)) {
-            abort(403, 'Forbidden.');
+            abort(404);
         }
 
         return $next($request);
