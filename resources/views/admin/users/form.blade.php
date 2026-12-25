@@ -4,7 +4,7 @@
 @section('title', $new ? 'Add admin' : 'Edit '.$user->name)
 @section('content')
 <div class="top"><div><div class="bar"></div><h1>{{ $new ? 'Add an admin' : ($self ? 'Your account' : 'Edit '.$user->name) }}</h1>
-  <p>{{ $new ? 'They can log in at '.route('admin.login').' and see every lead.' : $user->email }}</p></div>
+  <p>{{ $new ? 'They can log in at '.route('admin.login').' and manage every wish.' : $user->email }}</p></div>
   <a class="btn ghost" href="{{ route('admin.users.index') }}">Back to admins</a></div>
 
 <form class="card set-card user-form" method="post" action="{{ $new ? route('admin.users.store') : route('admin.users.update', $user) }}">@csrf @unless($new) @method('put') @endunless

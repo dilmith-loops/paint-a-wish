@@ -17,7 +17,7 @@
   <img class="logo" src="{{ asset('admin-assets/logo.jpg') }}" alt="asianpaints Causeway">
   <div class="bar"></div>
     <h1>Paint a Wish admin</h1>
-    <p class="muted">Sign in to view wishes and leads.</p>
+    <p class="muted">Sign in to manage the wishes.</p>
     <form id="loginForm" method="post" action="{{ url('admin/login') }}">@csrf
       @if($recaptcha->enabled())<input type="hidden" name="recaptcha_token" id="recaptcha_token">@endif
       <label>Email</label><input type="email" name="email" value="{{ old('email') }}" required autofocus>

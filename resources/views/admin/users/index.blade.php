@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Admins')
 @section('content')
-<div class="top"><div><div class="bar"></div><h1>Admins</h1><p>People who can log in to this admin panel and see the leads.</p></div>
+<div class="top"><div><div class="bar"></div><h1>Admins</h1><p>People who can log in to this admin panel and manage the wishes.</p></div>
   <a class="btn red" href="{{ route('admin.users.create') }}">@include('admin.icon', ['i' => 'plus']) Add admin</a></div>
 
 @if($np = session('new_password'))

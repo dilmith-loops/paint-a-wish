@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Lead;
 use App\Models\Wish;
 use Illuminate\Support\Carbon;
 
@@ -20,11 +19,10 @@ class DashboardController extends Controller
                 ->selectRaw('DATE(created_at) as d, COUNT(*) as c')->groupBy('d')->pluck('c', 'd');
         };
         $wishDays = $series(Wish::class);
-        $leadDays = $series(Lead::class);
-        $chart = collect(range(0, $days - 1))->map(function ($i) use ($from, $wishDays, $leadDays) {
+        $chart = collect(range(0, $days - 1))->map(function ($i) use ($from, $wishDays) {
             $d = $from->copy()->addDays($i)->toDateString();
 
-            return ['date' => $d, 'wishes' => (int) ($wishDays[$d] ?? 0), 'leads' => (int) ($leadDays[$d] ?? 0)];
+            return ['date' => $d, 'wishes' => (int) ($wishDays[$d] ?? 0)];
         });
 
         // the 12 most-wished shades; topped up with the Christmas picks (at 0) early in the campaign
@@ -39,14 +37,13 @@ class DashboardController extends Controller
                 'wishesToday' => Wish::where('created_at', '>=', $today)->count(),
                 'replies' => Wish::whereNotNull('reply_to_id')->count(),
                 'opens' => (int) Wish::sum('opens'),
-                'leads' => Lead::count(),
-                'leadsToday' => Lead::where('created_at', '>=', $today)->count(),
-                'leadsNew' => Lead::where('status', 'new')->count(),
-                'converted' => Lead::where('status', 'converted')->count(),
+                'week' => Wish::where('created_at', '>=', Carbon::today()->subDays(6))->count(),
+                'onTree' => Wish::onTree()->count(),
+                'hidden' => Wish::where('hidden', true)->count(),
             ],
             'chart' => $chart,
             'shades' => $shades,
-            'recentLeads' => Lead::with('wish')->latest()->take(8)->get(),
+            'recentWishes' => Wish::latest('id')->take(8)->get(),
         ]);
     }
 }

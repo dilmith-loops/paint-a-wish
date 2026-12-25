@@ -6,7 +6,7 @@
 <title>@yield('title', 'Dashboard') · Paint a Wish Admin</title>
 <link rel="icon" href="{{ asset('admin-assets/icon.svg') }}">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=5">
+<link rel="stylesheet" href="{{ asset('admin-assets/admin.css') }}?v=6">
 </head>
 <body>
 <div class="shell">
@@ -15,9 +15,6 @@
     <div class="tag">Paint a Wish · Admin</div>
     <nav>
       <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'on' : '' }}">@include('admin.icon', ['i' => 'dashboard']) Dashboard</a>
-      <a href="{{ route('admin.leads.index') }}" class="{{ request()->routeIs('admin.leads.*') ? 'on' : '' }}">@include('admin.icon', ['i' => 'leads']) Leads
-        @php($newLeads = \App\Models\Lead::where('status','new')->count())
-        @if($newLeads)<span class="badge">{{ $newLeads }}</span>@endif</a>
       <a href="{{ route('admin.wishes.index') }}" class="{{ request()->routeIs('admin.wishes.*') ? 'on' : '' }}">@include('admin.icon', ['i' => 'tree']) Wishes</a>
       <a href="{{ route('admin.settings') }}" class="{{ request()->routeIs('admin.settings') ? 'on' : '' }}">@include('admin.icon', ['i' => 'settings']) Settings</a>
       <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'on' : '' }}">@include('admin.icon', ['i' => 'users']) Admins</a>

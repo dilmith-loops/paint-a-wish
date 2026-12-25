@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Admin\LeadController;
 use App\Models\Lead;
 use App\Models\User;
 use App\Models\Wish;
@@ -48,24 +47,7 @@ class SecurityTest extends TestCase
         $this->assertNotNull($user);
     }
 
-    // M2: exported text that starts like a formula is kept as text.
-    public function test_csv_export_neutralises_formulas(): void
-    {
-        foreach (['=HYPERLINK("http://x","Click")', '+1+1', '-2', '@SUM(A1)', "\tx"] as $bad) {
-            $this->assertStringStartsWith("'", LeadController::cell($bad), $bad);
-        }
-        $this->assertSame('Nimali', LeadController::cell('Nimali'));
-        $this->assertNull(LeadController::cell(null));
-
-        $this->postJson('/api/leads?utm_campaign=%3Dcmd', [
-            'name' => '=HYPERLINK("http://evil","Open")', 'phone' => '0771234567', 'interest' => 'site_visit', 'consent' => true, 'city' => '@Colombo',
-        ])->assertCreated();
-        $csv = $this->actingAs(User::factory()->create())->get('/admin/leads/export')->streamedContent();
-        $this->assertStringContainsString("\"'=HYPERLINK(\"\"http://evil\"\",\"\"Open\"\")\"", $csv);
-        $this->assertStringContainsString("'@Colombo", $csv);
-        $this->assertStringContainsString('+94771234567', $csv);       // phone untouched
-        $this->assertStringNotContainsString(',=', $csv);
-    }
+    // M2: CSV formula safety now lives with the wishes export (AdminWishesTest::test_export_neutralises_spreadsheet_formulas).
 
     // M4: old ?w= links no longer put visitor-chosen names under the brand.
     public function test_old_style_links_do_not_show_their_names(): void

@@ -62,10 +62,8 @@ class AppController extends Controller
             'csrf' => csrf_token(),
             'wish' => $wish?->toClient(),
             'unavailable' => $unavailable,
-            'consent' => config('wishes.consent_text'),
             'count' => Setting::publicWishCount(),
             'recaptchaKey' => $recaptchaKey,
-            'interests' => array_intersect_key(config('wishes.lead_interests'), array_flip(config('wishes.lead_form_interests'))),
         ];
         $json = json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 

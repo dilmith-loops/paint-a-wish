@@ -169,8 +169,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
   .ideas{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
   .ideas button{font:500 12px var(--sans);border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);border-radius:99px;padding:6px 10px;cursor:pointer;color:#fff}
   .ideas button:hover{border-color:var(--gold)}
-  .consent{display:flex;gap:10px;font-size:12px;color:rgba(255,255,255,.6);line-height:1.45;margin:2px 0 16px;align-items:flex-start}
-  .consent input{margin-top:2px;accent-color:var(--gold);width:16px;height:16px;flex:none}
 
   /* send */
   .sent-hero{display:flex;justify-content:center;margin:22px 0 6px}
@@ -251,7 +249,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
   .reveal-actions.show{opacity:1;transform:none;pointer-events:auto}
   .reveal-actions .row{display:flex;gap:10px;margin-top:10px}
   .reveal-actions .row .btn{margin:0;padding:12px;font-size:14px}
-  .reveal-actions .book{display:block;text-align:center;margin-top:12px;font-size:12.5px;color:var(--gold-lt);text-decoration:none}
 
   /* tree page */
   .tree-wrap{position:relative;margin:16px 0 4px;display:flex;flex-direction:column;align-items:center}
@@ -390,15 +387,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
   .reply-banner{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;margin:0 0 10px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;
         color:var(--ink);background:linear-gradient(180deg,var(--gold-lt),var(--gold));box-shadow:0 4px 12px rgba(0,0,0,.3)}
   .reply-banner[hidden]{display:none}
-  .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
-  .chips{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
-  .chips label{flex:1;min-width:130px;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);font-size:14px;font-weight:600;cursor:pointer}
-  .chips input{accent-color:var(--gold)}
-  .chips label:has(input:checked){border-color:var(--gold);background:rgba(232,184,74,.16)}
-  .lead-err{color:#ffb4b4;font-size:13px;min-height:18px;margin:-4px 0 10px}
-  .lead-done{text-align:center;padding:30px 6px}
-  .lead-done .big{font-size:54px;margin-bottom:8px}
-  .lead-done[hidden],#leadForm[hidden]{display:none}
   /* your wishes on the tree */
   .chip.mine{outline:2px solid rgba(247,220,142,.95);outline-offset:1px;z-index:3;
         box-shadow:0 1px 1px rgba(0,0,0,.45),0 3px 5px rgba(0,0,0,.35),0 0 14px 4px rgba(247,220,142,.55)}
@@ -669,32 +657,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){doc
     <div class="reveal-actions" id="ractions">
       <button type="button" class="btn primary" id="backBtn" onclick="paintBack()">🎨&nbsp; Paint a wish back</button>
       <div class="row"><button type="button" class="btn ghost" onclick="replay()">↻ Replay</button><button type="button" class="btn ghost" onclick="shareReveal()">📤 Share</button><button type="button" class="btn ghost" onclick="openTree()">🎄 Tree</button></div>
-      <a class="book" href="https://www.asianpaintscauseway.com/content/ap/sl/en/home.html" target="_blank" rel="noopener" onclick="return openLead('reveal')">Love this colour? Book a free site visit →</a>
-    </div>
-  </section>
-
-  <!-- 8. LEAD (only used when the backend is present) -->
-  <section class="screen" id="s-lead">
-    <button class="back" onclick="leadBack()">← Back</button>
-    <div class="step">Asian Paints Safe Painting Service</div>
-    <h2>Get this colour on your walls</h2>
-    <p class="sub">Leave your details and a painting expert will call you to arrange it.</p>
-    <form id="leadForm" onsubmit="submitLead(event)" novalidate>
-      <div class="chips" id="lInterest"></div>
-      <div class="field"><label>Your name</label><input id="lName" maxlength="80" autocomplete="name" required></div>
-      <div class="field"><label>Mobile number <span>Sri Lanka</span></label><input id="lPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="07X XXX XXXX" required></div>
-      <div class="field"><label>Email <span>optional</span></label><input id="lEmail" type="email" maxlength="120" autocomplete="email"></div>
-      <div class="field"><label>City <span>optional</span></label><input id="lCity" maxlength="60" autocomplete="address-level2" placeholder="Colombo, Kandy, Galle…"></div>
-      <input class="hp" id="lWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="consent"><input type="checkbox" id="lConsent"><span id="lConsentTxt"></span></label>
-      <div class="lead-err" id="lErr" role="alert"></div>
-      <button type="submit" class="btn primary" id="lSubmit">Request a call back</button>
-    </form>
-    <div class="lead-done" id="leadDone" hidden>
-      <div class="big">🎉</div><h2 id="leadThanks">Thank you!</h2>
-      <p class="sub">We'll call you soon. Merry Christmas from Asian Paints Causeway!</p>
-      <button type="button" class="btn primary" onclick="newWish()">🎨&nbsp; Paint another wish</button>
-      <button type="button" class="btn ghost" onclick="openTree()">🎄 See the Wish Tree</button>
     </div>
   </section>
 
@@ -735,7 +697,7 @@ const ROOM_SRC = "{{ROOM}}";
 const WALL = [[0,0],[660,0],[660,506],[576,505],[566,519],[550,556],[452,557],[443,568],[442,734],[104,815],[0,815]];
 const BASE_COUNT = 12483; // demo counter used only when there is no backend
 const API = window.APP || null;      // injected by the Laravel backend
-let serverTree = null, lastWishId = null, replyCode = null, leadFrom = 's-send';
+let serverTree = null, lastWishId = null, replyCode = null;
 (function keepUtm(){const q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign'].forEach(k=>{if(q.get(k))sessionStorage.setItem(k,q.get(k).slice(0,60));});})();
 const utm=()=>Object.fromEntries(['utm_source','utm_medium','utm_campaign'].map(k=>[k,sessionStorage.getItem(k)||'']).filter(x=>x[1]));
 async function apiCall(path,body){
@@ -1214,30 +1176,7 @@ function showCount(n){const z=n<1;$('homeCount').textContent=z?'':n.toLocaleStri
   $('homeCountTxt').textContent=z?'✨ Be the first to paint a wish this Christmas':(n===1?'wish painted across Sri Lanka':'wishes painted across Sri Lanka');
   $('treeCountTxt').textContent=z?'Be the first to paint a wish!':(n===1?'wish painted so far':'wishes painted so far');}
 
-const phoneOk=p=>/^(?:\+?94|0094|0)?7\d{8}$/.test(p);
-
-/* ======= LEADS (backend only) ======= */
-function openLead(src){if(!API)return true;                          // no backend: follow the normal link
-  leadFrom=document.querySelector('.screen.active')?.id||'s-home';$('s-lead').dataset.src=src;
-  $('leadForm').hidden=false;$('leadDone').hidden=true;$('lErr').textContent='';
-  if(!$('lName').value)$('lName').value=src==='reveal'?(revealWish&&revealWish.t||''):(state.from||'');
-  go('s-lead');return false;}
-function leadBack(){go(leadFrom==='s-lead'?'s-home':leadFrom);if(leadFrom==='s-reveal')$('ractions').classList.add('show');}
-async function submitLead(ev){ev.preventDefault();const err=$('lErr'),b=$('lSubmit');err.textContent='';
-  const phone=$('lPhone').value.replace(/[\s-]/g,''),interest=(document.querySelector('input[name=interest]:checked')||{}).value;
-  if(!$('lName').value.trim())return err.textContent='Please enter your name.';
-  if(!phoneOk(phone))return err.textContent='Please enter a valid Sri Lankan mobile number, e.g. 077 123 4567.';
-  if(!$('lConsent').checked)return err.textContent='Please tick the box so we can contact you.';
-  b.disabled=true;b.textContent='Sending…';
-  try{const recaptcha_token=await recaptchaToken('lead');await apiCall('leads',{name:$('lName').value.trim(),phone,email:$('lEmail').value.trim()||null,city:$('lCity').value.trim()||null,
-      interest,source:$('s-lead').dataset.src||'send',wish_id:($('s-lead').dataset.src==='reveal'?revealWish&&revealWish.id:lastWishId)||null,
-      consent:true,website:$('lWebsite').value,recaptcha_token,...utm()});
-    $('leadThanks').textContent=`Thank you, ${$('lName').value.trim().split(' ')[0]}!`;$('leadForm').hidden=true;$('leadDone').hidden=false;sound.chime();}
-  catch(e){const f=e.data&&e.data.errors;err.textContent=f?Object.values(f)[0][0]:(e.status===419?'This page has expired. Please refresh and try again.':'Sorry, something went wrong. Please try again.');}
-  finally{b.disabled=false;b.textContent='Request a call back';}}
-if(API){const it=API.interests||{site_visit:'Free site visit'};
-  $('lInterest').innerHTML=Object.entries(it).map(([k,v],i)=>`<label><input type="radio" name="interest" value="${k}" ${i?'':'checked'}> ${v}</label>`).join('');
-  $('lConsentTxt').textContent=API.consent||'';loadTree().then(()=>{if(serverTree)showCount(serverTree.count);});}
+if(API)loadTree().then(()=>{if(serverTree)showCount(serverTree.count);});
 
 (function boot(){if(API&&API.wish){previewMode=false;openGift(API.wish);return;}
   if(API){                                        // with the backend only real, moderated wishes open

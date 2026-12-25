@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Lead;
 use App\Models\User;
 use App\Models\Wish;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,16 +32,6 @@ class RecaptchaTest extends TestCase
         ], $override);
     }
 
-    private function leadPayload(array $override = []): array
-    {
-        return array_merge([
-            'name' => 'Nimali Perera',
-            'phone' => '0771234567',
-            'interest' => 'site_visit',
-            'consent' => true,
-        ], $override);
-    }
-
     public function test_recaptcha_is_disabled_when_keys_are_empty(): void
     {
         config(['services.recaptcha.site_key' => null, 'services.recaptcha.secret_key' => null]);
@@ -50,7 +39,6 @@ class RecaptchaTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('google.com/recaptcha/api.js', false);
         $this->get('/admin/login')->assertOk()->assertDontSee('google.com/recaptcha/api.js', false);
         $this->postJson('/api/wishes', $this->wishPayload())->assertCreated();
-        $this->postJson('/api/leads', $this->leadPayload())->assertCreated();
     }
 
     public function test_recaptcha_script_renders_when_enabled(): void
@@ -93,23 +81,6 @@ class RecaptchaTest extends TestCase
         // Valid token passes
         $this->postJson('/api/wishes', $this->wishPayload(['recaptcha_token' => 'tok-ok']))->assertCreated();
         $this->assertSame(1, Wish::count());
-    }
-
-    public function test_lead_submission_verifies_recaptcha_v3(): void
-    {
-        $this->enableRecaptcha(0.5);
-
-        Http::fake(['https://www.google.com/recaptcha/api/siteverify' => fn ($request) => match ($request['response']) {
-            'tok-ok' => Http::response(['success' => true, 'score' => 0.8, 'action' => 'lead']),
-            default => Http::response(['success' => false]),
-        }]);
-
-        $this->postJson('/api/leads', $this->leadPayload(['recaptcha_token' => 'tok-bad']))
-            ->assertJsonValidationErrors('recaptcha_token');
-        $this->assertSame(0, Lead::count());
-
-        $this->postJson('/api/leads', $this->leadPayload(['recaptcha_token' => 'tok-ok']))->assertCreated();
-        $this->assertSame(1, Lead::count());
     }
 
     public function test_admin_login_verifies_recaptcha_v3(): void

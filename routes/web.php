@@ -14,7 +14,6 @@ Route::get('/w/{code}', [AppController::class, 'show'])->where('code', '[A-Za-z0
 Route::prefix('api')->group(function () {
     Route::get('tree', [Api\WishController::class, 'tree'])->middleware('throttle:60,1');
     Route::post('wishes', [Api\WishController::class, 'store'])->middleware('throttle:20,1');
-    Route::post('leads', [Api\LeadController::class, 'store'])->middleware('throttle:10,1');
 });
 
 // Admin panel
@@ -26,12 +25,8 @@ Route::prefix('admin')->name('admin.')->middleware(RestrictAdminIp::class)->grou
 
     Route::middleware('auth')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
-        Route::get('leads', [Admin\LeadController::class, 'index'])->name('leads.index');
-        Route::get('leads/export', [Admin\LeadController::class, 'export'])->name('leads.export');
-        Route::get('leads/{lead}', [Admin\LeadController::class, 'show'])->name('leads.show');
-        Route::put('leads/{lead}', [Admin\LeadController::class, 'update'])->name('leads.update');
-        Route::delete('leads/{lead}', [Admin\LeadController::class, 'destroy'])->name('leads.destroy');
         Route::get('wishes', [Admin\WishController::class, 'index'])->name('wishes.index');
+        Route::get('wishes/export', [Admin\WishController::class, 'export'])->name('wishes.export');
         Route::post('wishes/{wish}/toggle', [Admin\WishController::class, 'toggle'])->name('wishes.toggle');
         Route::delete('wishes/{wish}', [Admin\WishController::class, 'destroy'])->name('wishes.destroy');
         Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
